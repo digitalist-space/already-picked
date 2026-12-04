@@ -11,6 +11,6 @@ export function buildAmazonUrl(asin: string, configuredTag?: string): string {
 }
 // A new tag alone does not establish rights to display product data.
 // Keep this off until an operator has verified the source, license and refresh path.
-export function isCatalogEnabled(env: { AMAZON_ASSOCIATE_TAG?: string; AMAZON_CATALOG_VERIFIED?: string } = process.env): boolean {
+export function isCatalogEnabled(env: { AMAZON_ASSOCIATE_TAG?: string; AMAZON_CATALOG_VERIFIED?: string } = { AMAZON_ASSOCIATE_TAG: process.env.AMAZON_ASSOCIATE_TAG, AMAZON_CATALOG_VERIFIED: process.env.AMAZON_CATALOG_VERIFIED }): boolean {
   return env.AMAZON_CATALOG_VERIFIED === "true" && Boolean(activeAssociateTag(env.AMAZON_ASSOCIATE_TAG));
 }

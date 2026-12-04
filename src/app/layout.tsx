@@ -95,7 +95,7 @@ export default function RootLayout({
           <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <nav aria-label="Footer" className="mb-3 flex flex-wrap justify-center gap-4 text-sm"><Link href="/about">About AlreadyPicked</Link><Link href="/editorial-methodology">Editorial methodology</Link></nav>
             <p className="text-center text-xs leading-5 text-gray-500">
-              {catalogEnabled ? <><strong>Affiliate Disclosure:</strong> As an Amazon Associate, I earn from qualifying purchases. Product prices and availability are subject to change; the retailer's current listing applies.</> : <>Affiliate monetization and retailer product listings are currently paused. Buying guides remain available.</>}
+              {catalogEnabled ? <><strong>Affiliate Disclosure:</strong> As an Amazon Associate, I earn from qualifying purchases. Product prices and availability are subject to change; the retailer&apos;s current listing applies.</> : <>Affiliate monetization and retailer product listings are currently paused. Buying guides remain available.</>}
             </p>
             <p className="mt-4 text-center text-xs text-gray-400">
               &copy; {new Date().getFullYear()} AlreadyPicked. All
