@@ -6,6 +6,7 @@ import "./globals.css";
 import { CompareProvider } from "@/components/CompareContext";
 import CompareBar from "@/components/CompareBar";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { isCatalogEnabled } from "@/lib/affiliate";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -49,6 +50,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const catalogEnabled = isCatalogEnabled();
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">
@@ -77,10 +79,8 @@ export default function RootLayout({
             </Link>
             <nav className="site-nav">
               <Link href="/#guides">Buying guides</Link>
-              <Link href="/products">All products</Link>
-              <Link href="/compare">
-                Compare
-              </Link>
+              {catalogEnabled && <><Link href="/products">All products</Link><Link href="/compare">Compare</Link></>}
+              <Link href="/about">About</Link>
             </nav>
           </div>
         </header>
@@ -93,11 +93,9 @@ export default function RootLayout({
         {/* Footer with affiliate disclosure */}
         <footer className="site-footer">
           <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <nav aria-label="Footer" className="mb-3 flex flex-wrap justify-center gap-4 text-sm"><Link href="/about">About AlreadyPicked</Link><Link href="/editorial-methodology">Editorial methodology</Link></nav>
             <p className="text-center text-xs leading-5 text-gray-500">
-              <strong>Affiliate Disclosure:</strong> As an Amazon Associate, I
-              earn from qualifying purchases. Product prices and availability
-              are subject to change. Any price and availability information
-              displayed on Amazon at the time of purchase will apply.
+              {catalogEnabled ? <><strong>Affiliate Disclosure:</strong> As an Amazon Associate, I earn from qualifying purchases. Product prices and availability are subject to change; the retailer's current listing applies.</> : <>Affiliate monetization and retailer product listings are currently paused. Buying guides remain available.</>}
             </p>
             <p className="mt-4 text-center text-xs text-gray-400">
               &copy; {new Date().getFullYear()} AlreadyPicked. All

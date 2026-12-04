@@ -22,8 +22,10 @@ function guideLabel(page: LandingPage): string {
 
 export default function GuideDirectory({
   guides,
+  editorialOnly = false,
 }: {
   guides: GuideSummary[];
+  editorialOnly?: boolean;
 }) {
   const categories = useMemo(
     () =>
@@ -79,7 +81,7 @@ export default function GuideDirectory({
           </svg>
           <input
             type="search"
-            placeholder="Search guides, products or topics"
+            placeholder={editorialOnly ? "Search guides or topics" : "Search guides, products or topics"}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -105,7 +107,7 @@ export default function GuideDirectory({
         >
           <option value="newest">Recently updated</option>
           <option value="a-z">A–Z</option>
-          <option value="products">Most products</option>
+          {!editorialOnly && <option value="products">Most products</option>}
         </select>
       </div>
 
@@ -163,7 +165,7 @@ export default function GuideDirectory({
                 </p>
                 <div className="guide-card-footer">
                   <span>
-                    {productCount} product{productCount === 1 ? "" : "s"}
+                    {editorialOnly ? "Buying advice" : `${productCount} product${productCount === 1 ? "" : "s"}`}
                   </span>
                   <Link href={`/${page.themeSlug}`}>
                     Explore guide <span aria-hidden="true">→</span>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isCatalogEnabled } from "@/lib/affiliate";
 import Link from "next/link";
 import {
   getAllProductsForAdmin,
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminPage() {
+  if (!isCatalogEnabled()) return <div className="catalog-page"><div className="catalog-heading"><h1>Catalog administration paused</h1><p>Public retailer data is disabled until the source and usage rights are verified.</p><Link className="underline" href="/">View editorial site</Link></div></div>;
   const [pages, products, pageProducts] = await Promise.all([
     getLandingPagesForAdmin(),
     getAllProductsForAdmin(),

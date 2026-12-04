@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isCatalogEnabled } from "@/lib/affiliate";
 import { getProducts } from "@/lib/products";
 import CompareTable from "@/components/CompareTable";
 import Link from "next/link";
@@ -21,6 +22,7 @@ export default async function ComparePage({
     showExcluded?: string;
   }>;
 }) {
+  if (!isCatalogEnabled()) return <div className="catalog-page"><div className="catalog-heading"><h1>Product comparison</h1><p>Product comparisons are temporarily paused while retailer data is verified.</p><Link className="underline" href="/#guides">Compare product types in our buying guides</Link></div></div>;
   const { ids, returnTo, showExcluded } = await searchParams;
   const returnUrl = getCompareReturnUrl(returnTo);
   const allProducts = await getProducts();
