@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { editorialShopLinks } from "@/lib/affiliate";
 import type { GuideEditorial as Editorial } from "@/lib/guideEditorial";
 
-export default function GuideEditorial({ editorial }: { editorial: Editorial }) {
+export default function GuideEditorial({ editorial, slug }: { editorial: Editorial; slug: string }) {
+  const links = editorialShopLinks(slug);
+  const hasLinks = editorial.options.some((option) => Boolean(links[option.name]));
   return (
     <section className="guide-about space-y-7" aria-labelledby="buying-advice-title">
       <div>
@@ -9,12 +12,14 @@ export default function GuideEditorial({ editorial }: { editorial: Editorial }) 
         <h2 id="buying-advice-title">Start with the right type</h2>
         <p>{editorial.intro}</p>
       </div>
+      {hasLinks && <p className="text-sm">Affiliate disclosure: As an Amazon Associate, I earn from qualifying purchases. Links marked as paid may earn us a commission.</p>}
       <div className="grid gap-4 md:grid-cols-3">
         {editorial.options.map((option) => (
           <article key={option.name} className="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
             <h3 className="font-semibold">{option.name}</h3>
             <p className="mt-2 text-sm leading-6"><strong>Choose it if:</strong> {option.choose}</p>
             <p className="mt-2 text-sm leading-6"><strong>Watch out for:</strong> {option.tradeoff}</p>
+            {links[option.name] && <a className="mt-3 inline-block text-sm font-semibold underline" href={links[option.name]} rel="nofollow sponsored noopener noreferrer" target="_blank">View on Amazon (paid link)</a>}
           </article>
         ))}
       </div>

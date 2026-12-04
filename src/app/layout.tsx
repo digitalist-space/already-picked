@@ -6,7 +6,7 @@ import "./globals.css";
 import { CompareProvider } from "@/components/CompareContext";
 import CompareBar from "@/components/CompareBar";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
-import { isCatalogEnabled } from "@/lib/affiliate";
+import { activeAssociateTag, isCatalogEnabled } from "@/lib/affiliate";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -51,6 +51,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const catalogEnabled = isCatalogEnabled();
+  const hasAffiliateSetup = Boolean(activeAssociateTag(process.env.AMAZON_ASSOCIATE_TAG) && process.env.AMAZON_EDITORIAL_LINKS_JSON);
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">
@@ -95,7 +96,7 @@ export default function RootLayout({
           <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <nav aria-label="Footer" className="mb-3 flex flex-wrap justify-center gap-4 text-sm"><Link href="/about">About AlreadyPicked</Link><Link href="/editorial-methodology">Editorial methodology</Link></nav>
             <p className="text-center text-xs leading-5 text-gray-500">
-              {catalogEnabled ? <><strong>Affiliate Disclosure:</strong> As an Amazon Associate, I earn from qualifying purchases. Product prices and availability are subject to change; the retailer&apos;s current listing applies.</> : <>Affiliate monetization and retailer product listings are currently paused. Buying guides remain available.</>}
+              {catalogEnabled ? <><strong>Affiliate Disclosure:</strong> As an Amazon Associate, I earn from qualifying purchases. Product prices and availability are subject to change; the retailer&apos;s current listing applies.</> : hasAffiliateSetup ? <>Affiliate Disclosure: As an Amazon Associate, I earn from qualifying purchases. Retailer product listings remain paused.</> : <>Affiliate monetization and retailer product listings are currently paused. Buying guides remain available.</>}
             </p>
             <p className="mt-4 text-center text-xs text-gray-400">
               &copy; {new Date().getFullYear()} AlreadyPicked. All

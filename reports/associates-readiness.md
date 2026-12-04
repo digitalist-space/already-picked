@@ -20,3 +20,11 @@ Review https://affiliate-program.amazon.com/help/operating/policies for licensin
 
 ## Test commands
 npm test; npm run typecheck; npm run lint; npm run build. Run with both disabled and (using a licensed or synthetic test fixture only) enabled configuration. Verify no product data leaks in editorial-only HTML or client payloads, and run the existing curation dry run using permitted data.
+
+## Independent editorial text links
+Amazon documents that links to search results and individual products can earn commissions: https://affiliate-program.amazon.com/help/node/topic/GWJ4AHCH7U5LCL86 and https://affiliate-program.amazon.com/help/node/topic/GJMMT7G4C8K4Y3AY.
+After a new application issues a tag, use SiteStripe to generate full tagged URLs for carefully selected search results or independently researched product pages. Configure AMAZON_ASSOCIATE_TAG and AMAZON_EDITORIAL_LINKS_JSON (server env; no secrets in source). Example JSON shape, with placeholders to replace with the actual assigned tag and SiteStripe link:
+```json
+{"book-lover-gifts-and-reading-accessories-under-15":{"Clip-on book light":"https://www.amazon.com/s?k=clip-on+book+light&tag=example-20"}}
+```
+The key must match the exact guide slug and authored option name. Only explicit full HTTPS Amazon.com product or search links matching the new tag are accepted; shortlinks, mismatched tags and unknown options are not rendered. Test the actual links with Amazon's tools before using them. Disclosure is adjacent to the links. This lets the editorial site participate without restoring unverified catalog data; keep AMAZON_CATALOG_VERIFIED false until separate provenance and freshness work is completed. Three legitimate qualifying purchases within 180 days are required for review; personal purchases do not count. Do not artificially generate purchases or clicks.

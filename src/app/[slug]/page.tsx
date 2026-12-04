@@ -144,8 +144,8 @@ export default async function GuidePage({ params }: PageProps) {
           <div><p className="eyebrow">{editorial.category} buying guide</p><h1>{editorial.title}</h1>
           <div className="guide-facts"><span>Editorial buying advice</span><span>Published December 2026</span></div></div>
         </header>
-        <GuideEditorial editorial={editorial} />
-        <section className="guide-about"><h2>Product listings</h2><p>Product-specific comparisons are paused while we verify our retailer data and affiliate setup. The buying advice above is available without retailer links.</p><Link className="underline" href="/#guides">Explore more buying guides</Link></section>
+        <GuideEditorial editorial={editorial} slug={slug} />
+        <section className="guide-about"><h2>Product listings</h2><p>Product-specific comparisons are paused while we verify our retailer data and affiliate setup. The buying advice above is independent of retailer listings.</p><Link className="underline" href="/#guides">Explore more buying guides</Link></section>
       </div>
     );
   }
@@ -221,7 +221,7 @@ export default async function GuidePage({ params }: PageProps) {
         </section>
       )}
 
-      {editorial && <GuideEditorial editorial={editorial} />}
+      {editorial && <GuideEditorial editorial={editorial} slug={slug} />}
       <section className="guide-products" aria-labelledby="guide-products-title">
         <div className="section-heading">
           <div>
