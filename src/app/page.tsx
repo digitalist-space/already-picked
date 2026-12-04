@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { isCatalogEnabled } from "@/lib/affiliate";
+import { editorialDirectory } from "@/lib/editorialDirectory";
 import GuideDirectory from "@/components/GuideDirectory";
 import FeaturedGuideRotator from "@/components/FeaturedGuideRotator";
 import {
@@ -8,6 +10,23 @@ import {
 import { MIN_HOMEPAGE_PRODUCTS } from "@/lib/guideMetadata";
 
 export default async function Home() {
+  if (!isCatalogEnabled()) {
+    const guides = editorialDirectory();
+    return (
+      <>
+        <section className="home-hero">
+          <div className="home-hero-inner">
+            <p className="eyebrow">Better picks, less searching</p>
+            <h1>Choose the right gift or everyday product.</h1>
+            <p className="hero-copy">Make a better buying decision before opening a store. Our guides explain what matters, which options suit different people, and what to check before spending money.</p>
+            <div className="hero-actions"><a className="primary-action" href="#guides">Explore buying guides</a><Link className="secondary-action" href="/editorial-methodology">How we pick</Link></div>
+            <div className="hero-proof"><span>Practical use cases</span><span>Meaningful trade-offs</span><span>Independent buying advice</span></div>
+          </div>
+        </section>
+        <section className="home-directory" id="guides"><GuideDirectory guides={guides} editorialOnly /></section>
+      </>
+    );
+  }
   const pages = await getPublishedLandingPages();
   const guidesWithImages = await Promise.all(
     pages.map(async (page) => {

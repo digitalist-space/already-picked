@@ -1,4 +1,5 @@
 import { Product, LandingPage, PageProduct } from "./types";
+import { buildAmazonUrl } from "./affiliate";
 import { CATALOG_CACHE_TAG } from "./cache";
 import { applyGuideEditorialMetadata } from "./guideMetadata";
 import { priceCapFromSlug, qualifyingProducts } from "./productQuality";
@@ -10,7 +11,7 @@ import {
 } from "./categoryTaxonomy";
 
 const WORKBOOK_ID = process.env.GOOGLE_SHEET_WORKBOOK_ID;
-const ASSOCIATE_TAG = process.env.AMAZON_ASSOCIATE_TAG || "digitalist0d-20";
+const ASSOCIATE_TAG = process.env.AMAZON_ASSOCIATE_TAG;
 
 export function normalizeCategory(value: string): string {
   const category = String(value || "").trim();
@@ -27,9 +28,8 @@ export function normalizeCategory(value: string): string {
   return normalizeProductTypeLabel(category || "Other");
 }
 
-function buildAffiliateUrl(asin: string, tag?: string): string {
-  const t = tag || ASSOCIATE_TAG;
-  return `https://www.amazon.com/dp/${asin}?tag=${t}&linkCode=ll1`;
+function buildAffiliateUrl(asin: string): string {
+  return buildAmazonUrl(asin, ASSOCIATE_TAG);
 }
 
 function parseCSVRow(row: string): string[] {
@@ -188,8 +188,7 @@ export function dedupeProducts(products: Product[]): Product[] {
 
 function rowToProduct(
   row: Record<string, string>,
-  index: number,
-  affiliateTag?: string
+  index: number
 ): Product {
   const asin = row.asin || undefined;
   const normalizedStatus = row.status?.toLowerCase().trim();
@@ -223,7 +222,7 @@ function rowToProduct(
         : undefined,
     asin,
     imageUrl: row.image_url || "/placeholder.svg",
-    affiliateUrl: asin ? buildAffiliateUrl(asin, affiliateTag) : "#",
+    affiliateUrl: asin ? buildAffiliateUrl(asin) : "#",
     tags: row.tags ? row.tags.split("|").map((t: string) => t.trim()) : [],
     featured: isTruthy(row.featured || ""),
     dateAdded: row.date_added || new Date().toISOString().split("T")[0],
@@ -323,7 +322,7 @@ function rowToPageProduct(row: Record<string, string>): PageProduct {
 // --- Public API ---
 
 export async function getAllProducts(
-  affiliateTag?: string,
+  _affiliateTag?: string,
   preserveGuideCandidates = false
 ): Promise<Product[]> {
   // Cached for an hour so guide pages can be prerendered. Visibility changes
@@ -331,8 +330,8 @@ export async function getAllProducts(
   // once; edits typed straight into the Sheet appear within the hour. The
   // *ForAdmin readers below stay uncached so the admin screen is always live.
   const rows = await fetchTab("Products");
-  if (rows.length === 0) return SAMPLE_PRODUCTS;
-  const active = rows.map((r, i) => rowToProduct(r, i, affiliateTag))
+  if (rows.length === 0) return [];
+  const active = rows.map((r, i) => rowToProduct(r, i))
     .filter((product) => product.status === "active");
   return preserveGuideCandidates ? active : dedupeProducts(active);
 }
@@ -400,7 +399,7 @@ export async function getLandingPageProducts(
         ...product,
         featured: pp.featured,
         editorialNote: pp.editorialNote || undefined,
-        affiliateUrl: buildAffiliateUrl(pp.asin, affiliateTag),
+        affiliateUrl: buildAffiliateUrl(pp.asin),
       });
       return matched;
     }, []);
@@ -483,31 +482,3 @@ export function getPriceRange(products: Product[]): {
   return { min: Math.min(...prices), max: Math.max(...prices) };
 }
 
-const SAMPLE_PRODUCTS: Product[] = [
-  {
-    id: "1",
-    title: "FEZIBO Standing Desk with Keyboard Tray",
-    description:
-      '48-inch electric standing desk with smooth height adjustment from 27.5" to 46.5". Splice board design, sturdy steel frame, and built-in cable management.',
-    price: 139.99,
-    originalPrice: 199.99,
-    rating: 4.6,
-    reviewCount: 34521,
-    category: "Desks",
-    asin: "B0B3MZWK3H",
-    imageUrl:
-      "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=400&h=400&fit=crop",
-    affiliateUrl: buildAffiliateUrl("B0B3MZWK3H"),
-    tags: ["standing-desk", "electric", "adjustable"],
-    featured: true,
-    dateAdded: "2026-07-15",
-    specs: {
-      Dimensions: '48 x 24 x 27.5-46.5"',
-      Weight: "52 lbs",
-      Material: "Particleboard + Steel",
-      "Weight Capacity": "154 lbs",
-      Motor: "Single motor",
-      "Color Options": "4",
-    },
-  },
-];

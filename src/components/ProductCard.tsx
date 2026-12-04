@@ -176,7 +176,7 @@ export default function ProductCard({
               rel="noopener noreferrer nofollow sponsored"
               className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-amber-600 active:bg-amber-700"
             >
-              View Deal
+              View on Amazon
             </a>
           </div>
 

@@ -68,7 +68,6 @@ function buildProduct(product: Product): Record<string, unknown> {
       "@type": "Offer",
       price: product.price.toFixed(2),
       priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
       url: product.affiliateUrl,
       seller: { "@type": "Organization", name: "Amazon" },
     };

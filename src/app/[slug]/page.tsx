@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductGrid from "@/components/ProductGrid";
+import GuideEditorial from "@/components/GuideEditorial";
+import { getGuideEditorial } from "@/lib/guideEditorial";
+import { editorialDirectory, getEditorialLandingPage } from "@/lib/editorialDirectory";
+import { isCatalogEnabled } from "@/lib/affiliate";
 import {
   getCategories,
   getLandingPage,
@@ -23,6 +27,7 @@ import { normalizeProductTypeLabel } from "@/lib/categoryTaxonomy";
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
+  if (!isCatalogEnabled()) return editorialDirectory().map(({ page }) => ({ slug: page.themeSlug }));
   const publicPages = await getPublishedGuideDirectory();
   return publicPages
     .filter(({ productCount }) => productCount >= MIN_HOMEPAGE_PRODUCTS)
@@ -102,6 +107,10 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
+  if (!isCatalogEnabled()) {
+    const editorial = getEditorialLandingPage(slug);
+    return editorial ? { title: { absolute: brandedTitle(editorial.pageTitle) }, description: editorial.metaDescription, alternates: { canonical: `/${slug}` } } : {};
+  }
   const page = await getLandingPage(slug);
   if (!page || page.status !== "published") return {};
   const maxPrice = resolveGuideMaxPrice(page.themeSlug, page.maxPrice);
@@ -125,6 +134,21 @@ export async function generateMetadata({
 
 export default async function GuidePage({ params }: PageProps) {
   const { slug } = await params;
+  const editorial = getGuideEditorial(slug);
+  if (!isCatalogEnabled()) {
+    if (!editorial) notFound();
+    return (
+      <div className="guide-page">
+        <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/#guides">Buying guides</Link><span aria-hidden="true">/</span><span>{editorial.title}</span></nav>
+        <header className="guide-hero">
+          <div><p className="eyebrow">{editorial.category} buying guide</p><h1>{editorial.title}</h1>
+          <div className="guide-facts"><span>Editorial buying advice</span><span>Published December 2026</span></div></div>
+        </header>
+        <GuideEditorial editorial={editorial} slug={slug} />
+        <section className="guide-about"><h2>Product listings</h2><p>Product-specific comparisons are paused while we verify our retailer data and affiliate setup. The buying advice above is independent of retailer listings.</p><Link className="underline" href="/#guides">Explore more buying guides</Link></section>
+      </div>
+    );
+  }
   const page = await getLandingPage(slug);
 
   if (!page || page.status !== "published") notFound();
@@ -170,7 +194,7 @@ export default async function GuidePage({ params }: PageProps) {
           <h1>{page.pageHeading || page.pageTitle}</h1>
           {page.introCopy && <p>{page.introCopy}</p>}
           <div className="guide-facts">
-            <span>{pluralizedCount(products.length, "product")} reviewed</span>
+            <span>{pluralizedCount(products.length, "product")} compared</span>
             {page.updatedDate && <span>Updated {page.updatedDate}</span>}
           </div>
         </div>
@@ -197,6 +221,7 @@ export default async function GuidePage({ params }: PageProps) {
         </section>
       )}
 
+      {editorial && <GuideEditorial editorial={editorial} slug={slug} />}
       <section className="guide-products" aria-labelledby="guide-products-title">
         <div className="section-heading">
           <div>
