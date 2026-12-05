@@ -4,3 +4,5 @@ test("recommendations are real, distinct and obey guide criteria",()=>{assert.eq
 test("bundle allocations sum to budget and never repeat items",()=>{for(const b of BUNDLES){assert.equal(b.parts.reduce((s,x)=>s+x.allocation,0),b.budget);assert.ok(b.parts.every(x=>GUIDE_INTENT[x.guide]));}assert.equal(resolveBundle(BUNDLES[0],[p]).filter(x=>x.pick).length,1);});
 test("seasonal calendar always references authored guides",()=>{for(let m=0;m<12;m++)assert.ok(seasonalCollection(new Date(Date.UTC(2026,m,1))).slugs.length>=3);});
 test("share contains only deduplicated valid listing identifiers",()=>assert.deepEqual(parseSharedIds("B012345678,B012345678,bad,<script>"),["B012345678"]));
+
+test("a misleading journal use case never makes stickers a bundle journal",()=>{const sticker={...p,id:"B000000009",name:"50 PCS Bookish Stickers for Kindle",useCase:"reading journal",type:"Reading journals"};const match=resolveBundle(BUNDLES[0],[sticker]);assert.equal(match.find(x=>x.label==="Reading journal")?.pick,undefined);});

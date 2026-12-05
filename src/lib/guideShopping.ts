@@ -1,11 +1,11 @@
+import {matchesProductAngle} from "./productIdentity.ts";
 import {GUIDE_INTENT} from "./giftDiscovery.ts";
 import type {CuratedPick} from "./curatedPublic.ts";
 export type GuideDecision={id:string;label:string;reason:string;ids:string[];types:string[]};
 export function guideDecisions(slug:string,picks:CuratedPick[]):GuideDecision[]{
  if(!Object.hasOwn(GUIDE_INTENT,slug))return [];
  return GUIDE_INTENT[slug].angles.map(([label,pattern,reason],index)=>{
-  const regex=new RegExp(pattern,"i");
-  const matches=picks.filter(p=>p.guides.some(g=>g.slug===slug)&&regex.test([p.name,p.useCase,p.type].join(" ")));
+  const matches=picks.filter(p=>p.guides.some(g=>g.slug===slug)&&matchesProductAngle(p,label,pattern));
   return {id:"angle-"+index,label,reason,ids:[...new Set(matches.map(p=>p.id))],types:[...new Set(matches.map(p=>p.type))].sort()};
  });
 }

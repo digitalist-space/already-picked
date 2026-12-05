@@ -1,7 +1,7 @@
 import type { Product } from "./types";
 import { activeAssociateTag, buildAmazonUrl } from "./affiliate.ts";
 import { editorialBestFor } from "./guideCuration.ts";
-import { editorialProductTitle } from "./productPresentation.ts";
+import { productIdentity } from "./productIdentity.ts";
 
 // Explicit allowlist, never pass a raw Product to a public client component.
 // Names identify the selected listing; no seller descriptions, images, prices,
@@ -9,6 +9,9 @@ import { editorialProductTitle } from "./productPresentation.ts";
 export type CuratedPick = {
   id: string;
   name: string;
+  kind?: string;
+  description?: string;
+  check?: string;
   type: string;
   category: string;
   useCase: string;
@@ -20,18 +23,14 @@ export type CuratedPick = {
 function clean(value: string): string {
   return value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
-function listingName(title: string, fallback: string): string {
-  const name = clean(editorialProductTitle(title)).replace(/\b(?:best seller|amazon['’]s choice|limited time deal|\d+% off|free shipping)\b/gi, "").replace(/\s+/g," ").trim();
-  return name || fallback;
-}
-
 export function publicCuratedPick(product: Product, guide: { slug: string; title: string }, configuredTag?: string): CuratedPick | undefined {
   const asin = product.asin?.trim().toUpperCase();
   if (!asin || !/^[A-Z0-9]{10}$/.test(asin) || product.status === "hidden" || product.status === "archived") return undefined;
   const type = clean(product.subcategory || product.category || "Product");
   // Do not use the ranking-generated "best", "popular" or "budget" badges.
   const useCase = clean(editorialBestFor(product).replace(/^(?:Best|Most popular)\s+/i,""));
-  return { id: asin, name: listingName(product.title, type), type,
+  const identity=productIdentity(product.title,type);
+  return { id: asin, ...identity, type,
     category: clean(product.category || "Other"), useCase: useCase || type,
     href: buildAmazonUrl(asin, configuredTag), paid: Boolean(activeAssociateTag(configuredTag)),
     guides: [guide] };

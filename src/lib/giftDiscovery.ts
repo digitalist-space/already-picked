@@ -1,3 +1,4 @@
+import {matchesProductAngle} from "./productIdentity.ts";
 import newGuides from "../../data/editorial-new-guides.json" with {type:"json"};
 import overrides from "../../data/editorial-overrides.json" with {type:"json"};
 import {validateOverride,validateNewGuide} from "./editorialDraft.ts";
@@ -122,8 +123,7 @@ export function relatedGuideSlugs(slug:string):string[]{
 export function primaryPicks(slug:string,picks:CuratedPick[]){
  const chosen:{pick:CuratedPick;label:string;reason:string}[]=[];
  for(const [label,pattern,reason] of GUIDE_INTENT[slug]?.angles||[]){
-  const regex=new RegExp(pattern,"i");
-  const pick=picks.find(p=>!chosen.some(c=>c.pick.id===p.id)&&regex.test(p.name+" "+p.useCase));
+  const pick=picks.find(p=>!chosen.some(c=>c.pick.id===p.id)&&matchesProductAngle(p,label,pattern));
   if(pick)chosen.push({pick,label,reason});
  }
  return chosen;
