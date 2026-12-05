@@ -558,6 +558,8 @@ select {
 }
 
 .guide-card {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1.35rem;
@@ -572,7 +574,7 @@ select {
 
 .guide-card-media {
   display: block;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-bottom: 1px solid #edf0ed;
   background: #f2f3f0;
@@ -598,7 +600,15 @@ select {
   text-transform: uppercase;
 }
 
+.guide-card-media img.guide-editorial-art {
+  padding: 0;
+  object-fit: cover;
+}
+
 .guide-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   padding: 1.25rem;
 }
 
@@ -631,7 +641,8 @@ select {
 
 .guide-card-body > p {
   display: -webkit-box;
-  min-height: 4.5rem;
+  min-height: 0;
+  max-height: 4.65em;
   margin-top: 0.7rem;
   overflow: hidden;
   color: var(--ink-muted);
@@ -639,13 +650,14 @@ select {
   line-height: 1.55;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+  margin-bottom: 1.2rem;
 }
 
 .guide-card-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 1.2rem;
+  margin-top: auto;
   padding-top: 1rem;
   border-top: 1px solid #edf0ed;
   font-size: 0.76rem;
@@ -1036,3 +1048,6 @@ select {
   font-size: 0.92rem;
   line-height: 1.7;
 }
+
+.guide-hero-artwork { overflow: hidden; align-self: center; border-radius: 1rem; aspect-ratio: 16 / 9; }
+.guide-hero-artwork img { display: block; width: 100%; height: 100%; object-fit: cover; }
