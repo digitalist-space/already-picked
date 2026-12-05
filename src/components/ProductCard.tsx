@@ -173,7 +173,7 @@ export default function ProductCard({
             <a
               href={product.affiliateUrl}
               target="_blank"
-              rel="noopener noreferrer nofollow sponsored"
+              rel="noopener nofollow sponsored" referrerPolicy="strict-origin-when-cross-origin"
               className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-amber-600 active:bg-amber-700"
             >
               View on Amazon
