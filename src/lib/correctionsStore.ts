@@ -85,7 +85,7 @@ export function createCorrectionsStore(call:RedisCall,secret:string){
 }
 // Test-only local store. Never enabled in Vercel or ordinary production deployments.
 const fixtureGlobal=globalThis as typeof globalThis&{__alreadypickedQaCorrections?:{records:Map<string,CorrectionRecord>;fingerprints:Map<string,string>}};
-const {records:fixtureRecords,fingerprints:fixtureFingerprints}=fixtureGlobal.__alreadypickedQaCorrections??={records:new Map(),fingerprints:new Map()};
+const {records:fixtureRecords,fingerprints:fixtureFingerprints}=fixtureGlobal.__alreadypickedQaCorrections??={records:new Map<string,CorrectionRecord>(),fingerprints:new Map<string,string>()};
 function fixtureStore():ReturnType<typeof createCorrectionsStore>{
  return {
  async submit(input:CorrectionInput,guideTitle:string,productName:string|null):Promise<CreateResult>{const fingerprint=JSON.stringify(input);const prior=fixtureFingerprints.get(fingerprint);if(prior)return {outcome:"duplicate",id:prior};const id=randomUUID(),now=new Date().toISOString();fixtureRecords.set(id,{...input,id,guideTitle,productName,createdAt:now,updatedAt:now,status:"New"});fixtureFingerprints.set(fingerprint,id);return {outcome:"created",id};},
