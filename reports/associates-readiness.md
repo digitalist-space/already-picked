@@ -52,3 +52,5 @@ Provide the actual authorized file under public/licensed-products; never copy Am
 
 ### Measurement and remaining verification
 Custom events: gift_finder_complete, guide_open, compare_open, gift_saved, gift_removed, retailer_click and guide_feedback. Research links may be tracked via page views when consent is enabled. Check GA4 DebugView with consent both on and off; register event parameters as needed. Google Search Console verification/monitoring requires property access; sitemap is prepared. Run browser/mobile and accessibility checks on production; no hands-on product test or independent licensing certification has been performed. Google Sheets remains unchanged.
+
+Publisher-data pilot: Sunny Day Sardines and Monopoly Deal: Disney Stitch Edition have source-backed age, player-count and playing-time values matched to the named editions in the existing catalog. Values are dated and linked; other SKU values remain explicitly unknown. No product image permissions are inferred from the existence of a publisher page.

@@ -21,7 +21,48 @@ export function parseVerifiedProducts(raw:string|undefined):VerifiedProducts{
  }}catch{/* fail closed */}
  return result;
 }
+// Exact named editions cross-checked against the existing curated listing references.
+export const PUBLISHER_FACTS:VerifiedProducts={
+  "B09JT3NJFF": {
+    "facts": {
+      "Player count": {
+        "value": "2–4 players",
+        "source": "https://25thcenturygames.com/products/sunny-day-sardines",
+        "verifiedOn": "2026-12-05"
+      },
+      "Recommended age": {
+        "value": "8+",
+        "source": "https://25thcenturygames.com/products/sunny-day-sardines",
+        "verifiedOn": "2026-12-05"
+      },
+      "Playing time": {
+        "value": "15 minutes (publisher estimate)",
+        "source": "https://25thcenturygames.com/products/sunny-day-sardines",
+        "verifiedOn": "2026-12-05"
+      }
+    }
+  },
+  "B0F8526G11": {
+    "facts": {
+      "Player count": {
+        "value": "2–5 players",
+        "source": "https://instructions.hasbro.com/en-us/instruction/monopoly-deal-disney-stitch-edition-card-game",
+        "verifiedOn": "2026-12-05"
+      },
+      "Recommended age": {
+        "value": "8+",
+        "source": "https://instructions.hasbro.com/en-us/instruction/monopoly-deal-disney-stitch-edition-card-game",
+        "verifiedOn": "2026-12-05"
+      },
+      "Playing time": {
+        "value": "About 15 minutes (publisher estimate)",
+        "source": "https://instructions.hasbro.com/en-us/instruction/monopoly-deal-disney-stitch-edition-card-game",
+        "verifiedOn": "2026-12-05"
+      }
+    }
+  }
+};
 export function verifiedForIds(ids:string[]):VerifiedProducts{
  const all=parseVerifiedProducts(process.env.ALREADYPICKED_VERIFIED_PRODUCTS_JSON);
- return Object.fromEntries(ids.filter(id=>all[id]).map(id=>[id,{...all[id],facts:{...all[id].facts}}]));
+ return Object.fromEntries(ids.filter(id=>Object.hasOwn(PUBLISHER_FACTS,id)||all[id]).map(id=>[id,{...PUBLISHER_FACTS[id],...all[id],facts:{...PUBLISHER_FACTS[id]?.facts,...all[id]?.facts}}]));
 }

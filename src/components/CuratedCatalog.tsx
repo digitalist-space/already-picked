@@ -40,6 +40,7 @@ export default function CuratedCatalog({picks,returnTo,verified={}}: {picks:Cura
         <p className="curated-pick-type">{pick.type}</p>
         <h3 className="font-semibold leading-snug">{pick.name}</h3>
         <p className="text-sm">Selection focus: {pick.useCase}</p>
+        {Object.keys(verified[pick.id]?.facts||{}).length>0&&<dl className="space-y-1 text-sm">{Object.entries(verified[pick.id].facts).slice(0,3).map(([key,fact])=><div key={key}><dt className="font-semibold inline">{key}: </dt><dd className="inline">{fact.value} <a href={fact.source} className="underline text-xs" target="_blank" rel="noopener" aria-label={key+" source, "+fact.verifiedOn}>Source</a></dd></div>)}</dl>}
         <p className="curated-pick-reference">Listing reference: {pick.id}</p>
         <div className="curated-pick-actions"><CuratedShopLink pick={pick}/><SaveGiftButton id={pick.id}/><button type="button" aria-pressed={selected.includes(pick.id)} disabled={selected.length>=4&&!selected.includes(pick.id)} onClick={()=>setSelected(old=>old.includes(pick.id)?old.filter(id=>id!==pick.id):old.length<4?[...old,pick.id]:old)} className="curated-action curated-action-secondary">{selected.includes(pick.id)?"Remove from compare":"Add to compare"}</button></div>
       </article>)}
