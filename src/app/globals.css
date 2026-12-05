@@ -1198,3 +1198,9 @@ select {
 .bundle-body { padding:clamp(1rem,2vw,1.5rem); display:grid; gap:.85rem; }
 .bundle-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:.6rem; flex-wrap:wrap; }
 .bundle-budget { background:var(--mint); color:var(--forest-dark); font-size:.85rem; font-weight:750; padding:.4rem .65rem; border-radius:.5rem; }
+
+/* Keep active navigation legible throughout scroll-state changes, without color interpolation. */
+.guide-section-nav a, .guide-section-nav a[aria-current="location"], .guide-section-nav a[aria-current="location"]:hover { color:#0f352a; background:#fffefa; transition:none; }
+.guide-section-nav a[aria-current="location"], .guide-section-nav a[aria-current="location"]:hover { background:#d9ece4; box-shadow:inset 0 -3px #174c3c; }
+.guide-section-nav a:hover { color:#0f352a; background:#e3f1eb; }
+.guide-type-chips button,.guide-share-menu summary { transition:none; }
