@@ -1212,3 +1212,69 @@ select {
 .guide-magazine-copy h2 { font-size:clamp(1.5rem,2.6vw,2.2rem); font-weight:740; letter-spacing:-.035em; line-height:1.16; margin:0 0 .8rem; }
 .guide-magazine-copy p { color:var(--foreground); font-size:1rem; line-height:1.75; margin:.8rem 0 0; }
 @media(max-width:640px){.guide-magazine{grid-template-columns:minmax(0,1fr);gap:.45rem;padding:.8rem 0 1.2rem;}.guide-magazine-label{padding-top:0;}.guide-magazine-copy p{font-size:.95rem;line-height:1.65;}}
+
+/* A restrained editorial system. Serif story headlines, sans-serif controls. */
+:root { --editorial-serif: Georgia, "Times New Roman", serif; }
+.magazine-front,.magazine-block,.magazine-browse-strip { max-width:80rem; margin-inline:auto; }
+.magazine-front { padding:1.75rem 2rem 1.5rem; }
+.magazine-masthead { text-align:center; padding:.7rem 0 1.35rem; border-bottom:1px solid #b5c4ba; }
+.magazine-masthead > span { font-family:var(--editorial-serif); font-weight:700; color:var(--forest-dark); font-size:clamp(2.3rem,5.5vw,4.25rem); line-height:1; letter-spacing:-.055em; }
+.magazine-masthead > p { font-size:.8rem; color:#54635b; margin-top:.55rem; font-weight:650; }
+.magazine-lead { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(1.2rem,3vw,3.5rem);align-items:center;padding:1.65rem 0 1.5rem; }
+.magazine-lead-copy h1 { font-family:var(--editorial-serif);font-weight:700;font-size:clamp(2.5rem,4.9vw,4.65rem);line-height:1.02;letter-spacing:-.045em;margin:.7rem 0; }
+.magazine-lead-copy > p:not(.eyebrow) { max-width:42ch;color:#54635b;font-size:1.05rem;line-height:1.6; }
+.magazine-lead-actions { display:flex;flex-wrap:wrap;gap:.8rem 1.1rem;align-items:center;margin-top:1.2rem; }
+.magazine-text-link { display:inline-flex;align-items:center;min-height:44px;color:var(--forest-dark);font-weight:700;font-size:.87rem;text-decoration:underline;text-underline-offset:3px; }
+.magazine-lead-story { display:block;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:1rem;overflow:hidden; }
+.magazine-lead-story > img { display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover; }
+.magazine-lead-story > div { padding:1.15rem 1.3rem; }
+.magazine-lead-story h2,.magazine-story h2,.magazine-section-heading h2,.magazine-research h3,.magazine-bundles h3 { font-family:var(--editorial-serif);font-weight:700;letter-spacing:-.025em;line-height:1.18; }
+.magazine-lead-story h2 { font-size:clamp(1.4rem,2.3vw,2rem);margin:.4rem 0; }
+.magazine-lead-story p,.magazine-story p:not(.eyebrow),.magazine-bundles p,.magazine-research p { color:#54635b;font-size:.88rem;line-height:1.55; }
+.magazine-season-stories { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1.25rem;border-top:1px solid var(--line);padding-top:1.2rem; }
+.magazine-story { min-width:0;display:grid;gap:.75rem;align-content:start; }
+.magazine-story img,.magazine-bundles img { width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:.7rem;display:block; }
+.magazine-story h2 { font-size:1.35rem;margin:.4rem 0; }
+.magazine-story h2 a:hover,.magazine-bundles h3 a:hover,.magazine-research h3 a:hover { text-decoration:underline;text-underline-offset:3px; }
+.magazine-browse-strip { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 2rem; }
+.magazine-browse-strip a { min-height:48px;padding:.7rem .85rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-top:1px solid #b5c4ba;border-bottom:1px solid #b5c4ba;color:var(--forest-dark);font-size:.88rem;font-weight:700; }
+.magazine-browse-strip a+a { border-left:1px solid var(--line); }
+.magazine-browse-strip a:hover { background:var(--mint); }
+.magazine-block { padding:1.6rem 2rem 0; }
+.magazine-section-heading { display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;padding-bottom:.8rem;border-bottom:1px solid var(--line);margin-bottom:1rem; }
+.magazine-section-heading h2 { font-size:clamp(1.6rem,3vw,2.5rem);margin-top:.35rem; }
+.magazine-bundles { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.15rem; }
+.magazine-bundles h3,.magazine-research h3 { font-size:1.18rem;margin:.65rem 0 .3rem; }
+.magazine-bundles .curated-pick-reference { display:block;margin-top:.45rem; }
+.magazine-research { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.15rem; }
+.magazine-research article { border-left:2px solid #b5c4ba;padding:.35rem 0 .7rem .85rem; }
+.magazine-directory { padding-top:1rem; }
+.shopping-guide .guide-hero h1,.guide-magazine-copy h2,.guide-shopping-section h2,.guide-editorial h2,.guide-trust h2 { font-family:var(--editorial-serif);letter-spacing:-.035em; }
+.shopping-guide .guide-hero-compact { background:var(--paper);border:1px solid var(--line);border-radius:1rem; }
+.guide-magazine { grid-template-columns:minmax(0,1fr);gap:.35rem;max-width:78ch;padding:1rem 0 1.25rem;border:0; }
+.guide-magazine-label { padding:0;letter-spacing:.06em; }
+.guide-magazine-copy { max-width:78ch; }
+.guide-magazine-copy h2 { font-size:clamp(1.65rem,3vw,2.35rem); }
+.guide-magazine-copy p { font-size:1.025rem;line-height:1.8; }
+.guide-decision { padding:0 0 1rem;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0; }
+.guide-decision-rows { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.6rem; }
+.guide-decision-row { display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:.5rem;padding:.8rem;border:1px solid var(--line);border-radius:.65rem;background:var(--paper); }
+.guide-decision-row p { font-size:.83rem; }
+.guide-decision-row button { min-height:44px; }
+.guide-shopping-content { gap:1.7rem; }
+.guide-shopping-section .section-heading { margin-bottom:.85rem; }
+.guide-shopping-section .section-heading > p { font-size:.82rem; }
+.shopping-product-card { border-radius:.75rem;gap:.55rem; }
+.shopping-product-card h3 { font-size:1.13rem;line-height:1.3;letter-spacing:-.015em; }
+.product-editorial-reason { font-size:.9rem;line-height:1.55;color:var(--foreground); }
+.product-editorial-check { font-size:.82rem;line-height:1.5;color:#54635b; }
+.product-editorial-check strong { color:var(--forest-dark); }
+.guide-advanced-filters { padding:.35rem 0; }
+.guide-advanced-filters summary { min-height:44px;display:list-item;align-content:center;cursor:pointer;font-weight:650;color:var(--forest-dark); }
+.guide-assistant-collapse { padding:.75rem 1rem;border:1px solid var(--line);border-radius:.8rem;background:var(--paper); }
+.guide-assistant-collapse > summary { min-height:44px;display:list-item;align-content:center;font-family:var(--editorial-serif);font-size:1.25rem;font-weight:700;cursor:pointer;color:var(--forest-dark); }
+.guide-assistant-collapse .guide-decision-assistant { border:0;padding:.75rem 0 0; }
+.guide-assistant-collapse .guide-decision-assistant h2 { font-family:var(--editorial-serif); }
+.magazine-front a:focus-visible,.magazine-block a:focus-visible,.magazine-browse-strip a:focus-visible,.guide-advanced-filters summary:focus-visible,.guide-assistant-collapse summary:focus-visible { outline:2px solid var(--forest);outline-offset:3px; }
+@media(max-width:900px){.magazine-lead{grid-template-columns:1fr 1fr;}.magazine-bundles{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:640px){.magazine-front,.magazine-block{padding-left:1.25rem;padding-right:1.25rem;}.magazine-masthead{padding:.4rem 0 1rem;}.magazine-lead{grid-template-columns:minmax(0,1fr);gap:1.1rem;padding:1.2rem 0;}.magazine-lead-copy h1{font-size:2.65rem;}.magazine-season-stories{grid-template-columns:minmax(0,1fr);}.magazine-story{grid-template-columns:7.5rem minmax(0,1fr);align-items:center;}.magazine-story h2{font-size:1.12rem;}.magazine-story .eyebrow{font-size:.62rem;}.magazine-story p:not(.eyebrow){font-size:.75rem;}.magazine-browse-strip{grid-template-columns:1fr 1fr;padding:0 1.25rem;}.magazine-browse-strip a{font-size:.8rem;}.magazine-browse-strip a:nth-child(3){border-left:0;}.magazine-research{grid-template-columns:1fr;}.magazine-bundles{gap:.8rem;}.magazine-bundles h3{font-size:1.05rem;}.guide-magazine-copy p{font-size:.95rem;line-height:1.7;}.guide-decision-rows{grid-template-columns:minmax(0,1fr);}.guide-decision-row{flex-direction:row;align-items:center;}.guide-decision-row button{flex-shrink:0;max-width:45%;}.guide-decision-row p{font-size:.8rem;}}

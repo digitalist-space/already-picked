@@ -44,10 +44,10 @@ export function productIdentity(title:string,fallback:string):ProductIdentity {
  if(r?.kind==="charm"){
  const animal=raw.match(/\b(cat|otter|bear|rabbit|bunny|dog|duck|frog|turtle|panda|fox)\b/i)?.[0];
  const motif=animal?animal[0].toUpperCase()+animal.slice(1).toLowerCase():"";
- if(motif)name=(/\b(?:plush|fluffy|soft)\b/i.test(raw)?"Plush ":"")+motif+" charm";
+ if(motif)name=(/\b(?:plush|fluffy)\b/i.test(raw)?"Plush ":/\bsoft\b/i.test(raw)?"Soft ":"")+motif+" charm";
  else if(/\b(?:pom[- ]?pom)\b/i.test(raw))name="Pom-pom bag charm";
  }
- if(r?.kind==="stickers"&&!/\bbook|kindle|reading\b/i.test(raw))name=conciseListingName(raw,"Decorative stickers");
+ if(r?.kind==="stickers"&&!/\b(?:book|kindle|reading)\b/i.test(raw))name=conciseListingName(raw,"Decorative stickers");
  if(r?.kind==="stickers")return {kind:r.kind,name,description:"A decorative accessory, not a notebook or reading journal.",check:r.check};
  return {kind:r?.kind||"unclassified",name,description:r?.description||"A curated listing to consider alongside the other options in this guide.",check:r?.check||"Check the exact variant, included items and suitability on the retailer page."};
 }
@@ -85,6 +85,6 @@ export function matchesProductAngle(p:Matchable,label:string,pattern:string){
 }
 export function matchesBundleRole(p:Matchable,label:string){
  const kind=identityKind(p);
- const roles:Record<string,string[]>={"Reading light":["book-light","neck-light"],"Bookmark":["bookmark"],"Reading journal":["reading-journal"],"Coaster":["coaster"],"Writing supplies":["writing"],"Cable organizer":["cable-organizer"],"Card game":["card-game"],"Mechanical puzzle":["mechanical-puzzle"],"Pocket puzzle":["twist-puzzle","sliding-puzzle","assembly-puzzle","logic-puzzle"],"Mini art kit":["craft-kit"],"Small building project":["building-set"]};
+ const roles:Record<string,string[]>={"Reading light":["book-light","neck-light"],"Bookmark":["bookmark"],"Reading journal":["reading-journal"],"Coaster":["coaster"],"Writing supplies":["writing"],"Cable organizer":["cable-organizer"],"Card game":["card-game"],"Mechanical puzzle":["mechanical-puzzle"],"Pocket puzzle":["twist-puzzle","sliding-puzzle","assembly-puzzle","logic-puzzle"],"Small craft kit":["craft-kit"],"Small building project":["building-set"]};
  return roles[label]?.includes(kind)??false;
 }
