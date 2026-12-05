@@ -9,7 +9,7 @@ export default function GuideEditorial({ editorial, slug }: { editorial: Editori
     <section className="guide-editorial" aria-labelledby="buying-advice-title">
       <div className="guide-editorial-intro">
         <p className="eyebrow">The AlreadyPicked buying approach</p>
-        <h2 id="buying-advice-title">Start with the right type</h2>
+        <h2 id="buying-advice-title">Buying advice: start with the right type</h2>
         <p>{editorial.intro}</p>
       </div>
       {hasLinks && <p className="curated-disclosure">Affiliate disclosure: As an Amazon Associate, I earn from qualifying purchases. Links marked as paid may earn us a commission.</p>}
@@ -32,14 +32,14 @@ export default function GuideEditorial({ editorial, slug }: { editorial: Editori
         </section>
         <section className="guide-editorial-panel" aria-labelledby="buying-faq-title">
           <h2 id="buying-faq-title">Common buying questions</h2>
-          <dl>
+          <div className="guide-faq-list">
             {editorial.faq.map(({ question, answer }) => (
-              <div key={question}>
-                <dt>{question}</dt>
-                <dd>{answer}</dd>
-              </div>
+              <details key={question} className="guide-faq-item">
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
             ))}
-          </dl>
+          </div>
         </section>
       </div>
       <p className="guide-editorial-note">
