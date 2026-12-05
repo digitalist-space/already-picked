@@ -81,7 +81,7 @@ select {
 
 .brand-tagline {
   margin-top: 0.16rem;
-  color: #7c8882;
+  color: #54635b;
   font-size: 0.61rem;
   font-weight: 700;
   letter-spacing: 0.13em;
@@ -186,7 +186,7 @@ select {
   flex-wrap: wrap;
   gap: 0.7rem 1.4rem;
   margin-top: 1.35rem;
-  color: #76817b;
+  color: #54635b;
   font-size: 0.78rem;
   font-weight: 600;
 }
@@ -615,7 +615,7 @@ select {
 .guide-card-meta {
   display: flex;
   gap: 0.45rem;
-  color: #77827d;
+  color: #54635b;
   font-size: 0.65rem;
   font-weight: 750;
   letter-spacing: 0.07em;
@@ -664,7 +664,7 @@ select {
 }
 
 .guide-card-footer > span {
-  color: #7b8680;
+  color: #54635b;
 }
 
 .guide-card-footer a {
@@ -744,7 +744,7 @@ select {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 0.8rem;
-  color: #77827d;
+  color: #54635b;
   font-size: 0.76rem;
 }
 
