@@ -4,7 +4,7 @@ import { CATALOG_CACHE_TAG } from "./cache";
 import { applyGuideEditorialMetadata } from "./guideMetadata";
 import { priceCapFromSlug, qualifyingProducts } from "./productQuality";
 import { preferredSourceTitle } from "./productPresentation";
-import { curateGuide } from "./guideCuration";
+import { curateGuide, curateGuideWithReport } from "./guideCuration";
 import {
   normalizeDeskGiftSubcategory,
   normalizeProductTypeLabel,
@@ -427,7 +427,7 @@ export type PublishedGuideDirectoryEntry = {
  * separately fetched product collection for every landing page. Reading the
  * three tabs once avoids an N+1 fan-out during static generation.
  */
-export async function getPublishedGuideSelections(): Promise<{ page: LandingPage; products: Product[] }[]> {
+export async function getPublishedGuideSelections() {
   const [pages, products, pageProducts] = await Promise.all([
     getPublishedLandingPages(),
     getAllProducts(undefined, true),
@@ -448,13 +448,12 @@ export async function getPublishedGuideSelections(): Promise<{ page: LandingPage
     productsByGuide.set(mapping.themeSlug, guideProducts);
   }
 
-  return pages.map((page) => ({
-    page,
-    products: curateGuide(qualifyingProducts(
-      productsByGuide.get(page.themeSlug) || [],
-      { maxPrice: page.maxPrice ?? priceCapFromSlug(page.themeSlug) }
-    )),
-  }));
+  return pages.map((page) => {
+    const candidates=productsByGuide.get(page.themeSlug)||[];
+    const eligible=qualifyingProducts(candidates,{maxPrice:page.maxPrice??priceCapFromSlug(page.themeSlug)});
+    const report=curateGuideWithReport(eligible);
+    return {page,products:report.selected,report:{input:candidates.length,eligible:eligible.length,removed:report.removed.map(x=>({reason:x.reason,id:x.product.asin||x.product.id,winner:x.winner?.asin||x.winner?.id,cluster:x.cluster}))}};
+  });
 }
 
 export async function getPublishedGuideDirectory(): Promise<PublishedGuideDirectoryEntry[]> {

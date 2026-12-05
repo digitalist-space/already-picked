@@ -1,0 +1,41 @@
+name: Browser experience audit
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "37 12 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      AMAZON_CATALOG_VERIFIED: "false"
+      AMAZON_ASSOCIATE_TAG: ""
+      ALREADYPICKED_QA_FIXTURE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright@1.56.1 @axe-core/playwright@4.10.2
+      - run: npx playwright install --with-deps chromium
+      - if: github.event_name == 'pull_request'
+        run: |
+          npm run start > /tmp/alreadypicked-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:3000/ >/dev/null && break; sleep 2; done
+          node scripts/browser-qa.mjs
+      - if: github.event_name != 'pull_request'
+        env:
+          QA_BASE_URL: https://www.alreadypicked.com
+        run: node scripts/browser-qa.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-qa
+          path: browser-qa.json

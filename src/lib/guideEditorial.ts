@@ -1,3 +1,5 @@
+import overrides from "../../data/editorial-overrides.json" with {type:"json"};
+import {validateOverride} from "./editorialDraft.ts";
 // Original, category-specific buying advice. No retailer copy or hands-on testing claims.
 export type BuyingOption = { name: string; choose: string; tradeoff: string };
 export type GuideEditorial = { title: string; category: string; intro: string; options: BuyingOption[]; checks: string[]; faq: { question: string; answer: string }[] };
@@ -81,6 +83,7 @@ export const EDITORIAL_GUIDES: Record<string,GuideEditorial> = {
 ["Check actual dimensions, attachment type and whether the price is for one item or a set.","Look for securely attached hardware and read the cleaning instructions.","Avoid detachable small parts around young children and pets; these accessories are not automatically toys."],
 [["What is the best size for everyday use?","Compare the stated dimensions with the bag loop or key ring; small enough to avoid snagging is a useful starting point."],["Is a key ring or clip more practical?","A ring is useful for keys; a clip is convenient for changing bags if it closes securely."],["Does under $5 include delivery?","Not necessarily. Check the selected variant, quantity and final shipping cost before buying."]]),
 };
+for(const [slug,raw] of Object.entries(overrides)){if(!Object.hasOwn(EDITORIAL_GUIDES,slug))continue;const {intro,checks,faq}=validateOverride(raw);if(intro)EDITORIAL_GUIDES[slug].intro=intro;if(checks)EDITORIAL_GUIDES[slug].checks=checks;if(faq)EDITORIAL_GUIDES[slug].faq=faq;}
 export function getGuideEditorial(slug: string): GuideEditorial | undefined {
   return Object.hasOwn(EDITORIAL_GUIDES, slug) ? EDITORIAL_GUIDES[slug] : undefined;
 }
