@@ -8,6 +8,7 @@ import GuideEditorial from "@/components/GuideEditorial";
 import PrimaryPicks from "@/components/PrimaryPicks";
 import RelatedEditorialGuides from "@/components/RelatedEditorialGuides";
 import GuideFeedback from "@/components/GuideFeedback";
+import ShareGuide from "@/components/ShareGuide";
 import {verifiedForIds} from "@/lib/verifiedProductFacts";
 import { guideArtwork } from "@/lib/guideArtwork";
 import { getGuideEditorial } from "@/lib/guideEditorial";
@@ -157,7 +158,7 @@ export default async function GuidePage({ params }: PageProps) {
             <img src={guideArtwork(slug)} alt="" width={800} height={450} />
           </div>}
         </header>
-        <PrimaryPicks slug={slug} picks={picks}/>
+        <ShareGuide slug={slug} title={editorial.title}/><PrimaryPicks slug={slug} picks={picks}/>
         <GuideEditorial editorial={editorial} slug={slug} />
         <section className="guide-products" aria-labelledby="curated-picks-title"><div className="section-heading"><div><p className="eyebrow">AlreadyPicked shortlist</p><h2 id="curated-picks-title">Our selected products</h2></div><p>Compare the types and product references below.</p></div><CuratedCatalog picks={picks} returnTo={`/${slug}`} verified={verifiedForIds(picks.map(p=>p.id))} /><Link className="mt-5 inline-block underline" href="/#guides">Explore more buying guides</Link></section><RelatedEditorialGuides slug={slug}/><GuideFeedback/>
       </div>
