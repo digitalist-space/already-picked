@@ -36,7 +36,7 @@ export default function CuratedCatalog({picks,returnTo,verified={}}: {picks:Cura
     <div className="curated-pick-grid">
       {visible.map(pick=><article key={pick.id} className="curated-pick-card">
         {verified[pick.id]?.image && <figure className="verified-product-image">{/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={verified[pick.id].image!.path} alt={pick.name} loading="lazy"/><figcaption className="curated-pick-reference">{verified[pick.id].image!.credit}</figcaption></figure>}
+          <img src={verified[pick.id].image!.path} alt={pick.name} loading="lazy" width={320} height={160}/><figcaption className="curated-pick-reference">{verified[pick.id].image!.credit}</figcaption></figure>}
         <p className="curated-pick-type">{pick.type}</p>
         <h3 className="font-semibold leading-snug">{pick.name}</h3>
         <p className="text-sm">Selection focus: {pick.useCase}</p>

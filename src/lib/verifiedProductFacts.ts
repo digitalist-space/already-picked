@@ -23,5 +23,5 @@ export function parseVerifiedProducts(raw:string|undefined):VerifiedProducts{
 }
 export function verifiedForIds(ids:string[]):VerifiedProducts{
  const all=parseVerifiedProducts(process.env.ALREADYPICKED_VERIFIED_PRODUCTS_JSON);
- return Object.fromEntries(ids.filter(id=>all[id]).map(id=>[id,all[id]]));
+ return Object.fromEntries(ids.filter(id=>all[id]).map(id=>[id,{...all[id],facts:{...all[id].facts}}]));
 }
