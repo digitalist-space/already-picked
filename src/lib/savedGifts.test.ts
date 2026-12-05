@@ -1,0 +1,2 @@
+import test from "node:test";import assert from "node:assert/strict";import {parseSaved} from "./savedGifts.ts";
+test("saved gift storage safely ignores invalid data and duplicates",()=>{assert.deepEqual(parseSaved("{"),[]);assert.deepEqual(parseSaved(JSON.stringify([{id:"B012345678",recipient:"Mom",note:"idea"},{id:"B012345678"},{id:"<bad>"}])),[{id:"B012345678",recipient:"Mom",note:"idea"}]);});
