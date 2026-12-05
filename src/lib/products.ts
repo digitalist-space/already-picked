@@ -427,9 +427,7 @@ export type PublishedGuideDirectoryEntry = {
  * separately fetched product collection for every landing page. Reading the
  * three tabs once avoids an N+1 fan-out during static generation.
  */
-export async function getPublishedGuideDirectory(): Promise<
-  PublishedGuideDirectoryEntry[]
-> {
+export async function getPublishedGuideSelections(): Promise<{ page: LandingPage; products: Product[] }[]> {
   const [pages, products, pageProducts] = await Promise.all([
     getPublishedLandingPages(),
     getAllProducts(undefined, true),
@@ -452,11 +450,15 @@ export async function getPublishedGuideDirectory(): Promise<
 
   return pages.map((page) => ({
     page,
-    productCount: curateGuide(qualifyingProducts(
+    products: curateGuide(qualifyingProducts(
       productsByGuide.get(page.themeSlug) || [],
       { maxPrice: page.maxPrice ?? priceCapFromSlug(page.themeSlug) }
-    )).length,
+    )),
   }));
+}
+
+export async function getPublishedGuideDirectory(): Promise<PublishedGuideDirectoryEntry[]> {
+  return (await getPublishedGuideSelections()).map(({page, products}) => ({page, productCount: products.length}));
 }
 
 // Legacy compat — used by homepage and compare page

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductGrid from "@/components/ProductGrid";
+import CuratedCatalog from "@/components/CuratedCatalog";
+import { getPublicCuratedCatalog } from "@/lib/curatedCatalog";
 import GuideEditorial from "@/components/GuideEditorial";
 import { getGuideEditorial } from "@/lib/guideEditorial";
 import { editorialDirectory, getEditorialLandingPage } from "@/lib/editorialDirectory";
@@ -137,6 +139,8 @@ export default async function GuidePage({ params }: PageProps) {
   const editorial = getGuideEditorial(slug);
   if (!isCatalogEnabled()) {
     if (!editorial) notFound();
+    const {guides} = await getPublicCuratedCatalog();
+    const picks = guides.find(({page})=>page.themeSlug===slug)?.picks || [];
     return (
       <div className="guide-page">
         <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/#guides">Buying guides</Link><span aria-hidden="true">/</span><span>{editorial.title}</span></nav>
@@ -145,7 +149,7 @@ export default async function GuidePage({ params }: PageProps) {
           <div className="guide-facts"><span>Editorial buying advice</span><span>Published December 2026</span></div></div>
         </header>
         <GuideEditorial editorial={editorial} slug={slug} />
-        <section className="guide-about"><h2>Product listings</h2><p>Product-specific comparisons are paused while we verify our retailer data and affiliate setup. The buying advice above is independent of retailer listings.</p><Link className="underline" href="/#guides">Explore more buying guides</Link></section>
+        <section className="guide-products" aria-labelledby="curated-picks-title"><div className="section-heading"><div><p className="eyebrow">AlreadyPicked shortlist</p><h2 id="curated-picks-title">Our selected products</h2></div><p>Compare the types and product references below.</p></div><CuratedCatalog picks={picks} returnTo={`/${slug}`} /><Link className="mt-5 inline-block underline" href="/#guides">Explore more buying guides</Link></section>
       </div>
     );
   }

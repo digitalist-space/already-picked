@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { isCatalogEnabled } from "@/lib/affiliate";
 import { getProducts } from "@/lib/products";
 import CompareTable from "@/components/CompareTable";
+import { CuratedDisclosure, CuratedShopLink } from "@/components/CuratedCatalog";
+import { getPublicCuratedCatalog } from "@/lib/curatedCatalog";
+import { selectedCuratedPicks } from "@/lib/curatedPublic";
 import Link from "next/link";
 import { getCompareReturnUrl } from "@/lib/compareReturnUrl";
 import { pluralizedCount } from "@/lib/productPresentation";
@@ -22,9 +25,21 @@ export default async function ComparePage({
     showExcluded?: string;
   }>;
 }) {
-  if (!isCatalogEnabled()) return <div className="catalog-page"><div className="catalog-heading"><h1>Product comparison</h1><p>Product comparisons are temporarily paused while retailer data is verified.</p><Link className="underline" href="/#guides">Compare product types in our buying guides</Link></div></div>;
   const { ids, returnTo, showExcluded } = await searchParams;
   const returnUrl = getCompareReturnUrl(returnTo);
+  if (!isCatalogEnabled()) {
+    const {allPicks} = await getPublicCuratedCatalog();
+    const picks = selectedCuratedPicks(allPicks, ids);
+    return <div className="catalog-page"><div className="catalog-heading"><h1>Product comparison</h1><p>Compare selected product references and their use cases.</p><Link className="underline" href={returnUrl}>Back to selected products</Link></div>
+      {picks.length<2 ? <p>Choose two to four products using the Add to compare buttons in a buying guide or the catalog.</p> : <div className="space-y-4"><CuratedDisclosure picks={picks}/><div className="overflow-x-auto"><table className="w-full border-collapse text-left text-sm"><caption className="sr-only">Selected product comparison</caption><thead><tr><th scope="col" className="p-3">Attribute</th>{picks.map(p=><th key={p.id} scope="col" className="min-w-40 border p-3">{p.name}</th>)}</tr></thead><tbody>
+      <tr><th scope="row" className="p-3">Product type</th>{picks.map(p=><td key={p.id} className="border p-3">{p.type}</td>)}</tr>
+      <tr><th scope="row" className="p-3">Selection focus</th>{picks.map(p=><td key={p.id} className="border p-3">{p.useCase}</td>)}</tr>
+      <tr><th scope="row" className="p-3">Buying guides</th>{picks.map(p=><td key={p.id} className="border p-3">{p.guides.map(g=><Link className="block underline" key={g.slug} href={"/"+g.slug}>{g.title}</Link>)}</td>)}</tr>
+      <tr><th scope="row" className="p-3">Listing reference</th>{picks.map(p=><td key={p.id} className="border p-3">{p.id}</td>)}</tr>
+      <tr><th scope="row" className="p-3">Retailer details</th>{picks.map(p=><td key={p.id} className="border p-3"><CuratedShopLink pick={p}/></td>)}</tr>
+      </tbody></table></div></div>}
+    </div>;
+  }
   const allProducts = await getProducts();
   const idList = ids?.split(",") || [];
   const selectedProducts = idList

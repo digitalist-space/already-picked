@@ -21,7 +21,7 @@ export type ProductQualityOptions = {
 };
 
 export function priceCapFromSlug(slug: string): number | null {
-  const match = slug.match(/-under-(10|15|20|25|50)(?:-|$)/i);
+  const match = slug.match(/-under-(5|10|15|20|25|50)(?:-|$)/i);
   return match ? Number(match[1]) : null;
 }
 

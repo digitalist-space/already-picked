@@ -10,7 +10,7 @@ import { MIN_HOMEPAGE_PRODUCTS } from "@/lib/guideMetadata";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const editorialPages = ["/about", "/editorial-methodology", "/privacy"].map((path) => ({ url: SITE_URL + path, changeFrequency: "monthly" as const }));
-  if (!isCatalogEnabled()) return [{ url: SITE_URL, changeFrequency: "weekly" }, ...editorialPages, ...editorialDirectory().map(({ page }) => ({ url: SITE_URL + "/" + page.themeSlug, lastModified: page.updatedDate, changeFrequency: "monthly" as const }))];
+  if (!isCatalogEnabled()) return [{ url: SITE_URL, changeFrequency: "weekly" }, { url: SITE_URL + "/products", changeFrequency: "weekly" }, ...editorialPages, ...editorialDirectory().map(({ page }) => ({ url: SITE_URL + "/" + page.themeSlug, lastModified: page.updatedDate, changeFrequency: "monthly" as const }))];
   const guides = await getPublishedLandingPages();
   const publicGuides = (
     await Promise.all(

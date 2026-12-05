@@ -51,7 +51,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const catalogEnabled = isCatalogEnabled();
-  const hasAffiliateSetup = Boolean(activeAssociateTag(process.env.AMAZON_ASSOCIATE_TAG) && process.env.AMAZON_EDITORIAL_LINKS_JSON);
+  const hasAffiliateSetup = Boolean(activeAssociateTag(process.env.AMAZON_ASSOCIATE_TAG));
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">
@@ -67,7 +67,7 @@ export default function RootLayout({
             </Link>
             <nav className="site-nav">
               <Link href="/#guides">Buying guides</Link>
-              {catalogEnabled && <><Link href="/products">All products</Link><Link href="/compare">Compare</Link></>}
+              <Link href="/products">All products</Link><Link href="/compare">Compare</Link>
               <Link href="/about">About</Link>
             </nav>
           </div>
@@ -84,7 +84,7 @@ export default function RootLayout({
             <nav aria-label="Footer" className="mb-3 flex flex-wrap justify-center gap-4 text-sm"><Link href="/about">About AlreadyPicked</Link><Link href="/editorial-methodology">Editorial methodology</Link><Link href="/privacy">Privacy</Link></nav>
             <AnalyticsPreferences />
             <p className="text-center text-xs leading-5 text-gray-500">
-              {catalogEnabled ? <><strong>Affiliate Disclosure:</strong> As an Amazon Associate, I earn from qualifying purchases. Product prices and availability are subject to change; the retailer&apos;s current listing applies.</> : hasAffiliateSetup ? <>Affiliate Disclosure: As an Amazon Associate, I earn from qualifying purchases. Retailer product listings remain paused.</> : <>Affiliate monetization and retailer product listings are currently paused. Buying guides remain available.</>}
+              {catalogEnabled ? <><strong>Affiliate Disclosure:</strong> As an Amazon Associate, I earn from qualifying purchases. Product prices and availability are subject to change; the retailer&apos;s current listing applies.</> : hasAffiliateSetup ? <>Affiliate Disclosure: As an Amazon Associate, I earn from qualifying purchases. Live retailer prices, images and ratings are not displayed.</> : <>Affiliate monetization is currently paused. Selected product references and buying guides remain available.</>}
             </p>
             <p className="mt-4 text-center text-xs text-gray-400">
               &copy; {new Date().getFullYear()} AlreadyPicked. All
