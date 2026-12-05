@@ -2,17 +2,20 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { CuratedPick } from "@/lib/curatedPublic";
+import type {VerifiedProducts} from "@/lib/verifiedProductFacts";
+import {SaveGiftButton} from "@/components/SavedGifts";
+import {trackShopEvent} from "@/lib/analytics";
 
 export function CuratedShopLink({pick}: {pick:CuratedPick}) {
-  return <a href={pick.href} target="_blank" rel={pick.paid ? "nofollow sponsored noopener" : "nofollow noopener"} referrerPolicy="strict-origin-when-cross-origin" className="curated-action curated-action-primary">View on Amazon{pick.paid ? " (paid link)" : ""}</a>;
+  return <a href={pick.href} target="_blank" rel={pick.paid ? "nofollow sponsored noopener" : "nofollow noopener"} referrerPolicy="strict-origin-when-cross-origin" className="curated-action curated-action-primary" onClick={()=>trackShopEvent("retailer_click")}>View on Amazon{pick.paid ? " (paid link)" : ""}</a>;
 }
 export function CuratedDisclosure({picks}: {picks:CuratedPick[]}) {
   return <div className="curated-disclosure">
-    <p>These are selected product references, not live price or stock listings. Confirm the current price, availability, dimensions and suitability on the retailer page before buying. Product photos, prices and ratings are not displayed here.</p>
+    <p>These are selected product references, not live price or stock listings. Confirm the current price, availability, dimensions and suitability on the retailer page before buying. Only independently authorized photos and verified attributes are shown where available; live prices and ratings are not displayed here.</p>
     {picks.some((pick)=>pick.paid) && <p><strong>Affiliate disclosure:</strong> As an Amazon Associate, I earn from qualifying purchases. Links marked as paid may earn us a commission.</p>}
   </div>;
 }
-export default function CuratedCatalog({picks,returnTo}: {picks:CuratedPick[];returnTo:string}) {
+export default function CuratedCatalog({picks,returnTo,verified={}}: {picks:CuratedPick[];returnTo:string;verified?:VerifiedProducts}) {
   const [query,setQuery] = useState("");
   const [type,setType] = useState("");
   const [selected,setSelected] = useState<string[]>([]);
@@ -28,18 +31,20 @@ export default function CuratedCatalog({picks,returnTo}: {picks:CuratedPick[];re
     </div>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <p aria-live="polite" className="text-sm">{visible.length} of {picks.length} selected products · {selected.length}/4 chosen to compare</p>
-      <div className="flex items-center gap-3">{selected.length>0 && <button type="button" className="text-sm underline" onClick={()=>setSelected([])}>Clear selection</button>}{selected.length>=2 && <Link className="curated-action curated-action-primary" href={compareUrl}>Compare {selected.length} products</Link>}</div>
+      <div className="flex items-center gap-3">{selected.length>0 && <button type="button" className="text-sm underline" onClick={()=>setSelected([])}>Clear selection</button>}{selected.length>=2 && <Link className="curated-action curated-action-primary" href={compareUrl} onClick={()=>trackShopEvent("compare_open",selected.length)}>Compare {selected.length} products</Link>}</div>
     </div>
     <div className="curated-pick-grid">
       {visible.map(pick=><article key={pick.id} className="curated-pick-card">
+        {verified[pick.id]?.image && <figure className="verified-product-image">{/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={verified[pick.id].image!.path} alt={pick.name} loading="lazy"/><figcaption className="curated-pick-reference">{verified[pick.id].image!.credit}</figcaption></figure>}
         <p className="curated-pick-type">{pick.type}</p>
         <h3 className="font-semibold leading-snug">{pick.name}</h3>
         <p className="text-sm">Selection focus: {pick.useCase}</p>
         <p className="curated-pick-reference">Listing reference: {pick.id}</p>
-        <div className="curated-pick-actions"><CuratedShopLink pick={pick}/><button type="button" aria-pressed={selected.includes(pick.id)} disabled={selected.length>=4&&!selected.includes(pick.id)} onClick={()=>setSelected(old=>old.includes(pick.id)?old.filter(id=>id!==pick.id):old.length<4?[...old,pick.id]:old)} className="curated-action curated-action-secondary">{selected.includes(pick.id)?"Remove from compare":"Add to compare"}</button></div>
+        <div className="curated-pick-actions"><CuratedShopLink pick={pick}/><SaveGiftButton id={pick.id}/><button type="button" aria-pressed={selected.includes(pick.id)} disabled={selected.length>=4&&!selected.includes(pick.id)} onClick={()=>setSelected(old=>old.includes(pick.id)?old.filter(id=>id!==pick.id):old.length<4?[...old,pick.id]:old)} className="curated-action curated-action-secondary">{selected.includes(pick.id)?"Remove from compare":"Add to compare"}</button></div>
       </article>)}
     </div>
     {visible.length===0 && <p>No selected products match these filters.</p>}
-    {selected.length>=2 && <Link className="curated-action curated-action-primary" href={compareUrl}>Compare {selected.length} selected products</Link>}
+    {selected.length>=2 && <Link className="curated-action curated-action-primary" href={compareUrl} onClick={()=>trackShopEvent("compare_open",selected.length)}>Compare {selected.length} selected products</Link>}
   </div>;
 }

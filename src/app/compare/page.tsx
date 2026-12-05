@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { isCatalogEnabled } from "@/lib/affiliate";
 import { getProducts } from "@/lib/products";
 import CompareTable from "@/components/CompareTable";
+import VerifiedComparison from "@/components/VerifiedComparison";
 import { CuratedDisclosure, CuratedShopLink } from "@/components/CuratedCatalog";
 import { getPublicCuratedCatalog } from "@/lib/curatedCatalog";
 import { selectedCuratedPicks } from "@/lib/curatedPublic";
@@ -37,7 +38,7 @@ export default async function ComparePage({
       <tr><th scope="row" className="p-3">Buying guides</th>{picks.map(p=><td key={p.id} className="border p-3">{p.guides.map(g=><Link className="block underline" key={g.slug} href={"/"+g.slug}>{g.title}</Link>)}</td>)}</tr>
       <tr><th scope="row" className="p-3">Listing reference</th>{picks.map(p=><td key={p.id} className="border p-3">{p.id}</td>)}</tr>
       <tr><th scope="row" className="p-3">Retailer details</th>{picks.map(p=><td key={p.id} className="border p-3"><CuratedShopLink pick={p}/></td>)}</tr>
-      </tbody></table></div></div>}
+      </tbody></table></div><VerifiedComparison picks={picks} guideSlug={returnUrl.split(/[?#]/)[0].slice(1)}/></div>}
     </div>;
   }
   const allProducts = await getProducts();

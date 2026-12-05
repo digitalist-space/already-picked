@@ -1,0 +1,4 @@
+import Link from "next/link";import {relatedGuideSlugs} from "@/lib/giftDiscovery";import {EDITORIAL_GUIDES} from "@/lib/guideEditorial";import {guideArtwork} from "@/lib/guideArtwork";
+export default function RelatedEditorialGuides({slug}:{slug:string}){const related=relatedGuideSlugs(slug);return <section className="related-guides" aria-labelledby="related-heading"><h2 id="related-heading">Related buying guides</h2><div className="related-guides-grid mt-4">{related.map(s=><article className="guide-card" key={s}><Link href={"/"+s} className="guide-card-media" aria-label={EDITORIAL_GUIDES[s].title}>
+{/* eslint-disable-next-line @next/next/no-img-element */}
+<img className="guide-editorial-art" src={guideArtwork(s)} alt="" loading="lazy"/></Link><div className="guide-card-body"><h3><Link href={"/"+s}>{EDITORIAL_GUIDES[s].title}</Link></h3><p>{EDITORIAL_GUIDES[s].intro}</p></div></article>)}</div></section>;}
