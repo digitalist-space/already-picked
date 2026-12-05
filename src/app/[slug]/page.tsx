@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductGrid from "@/components/ProductGrid";
 import GuideShopping from "@/components/GuideShopping";
+import GuideMagazineIntro from "@/components/GuideMagazineIntro";
 import GuideTrust from "@/components/GuideTrust";
 import {compactIntro} from "@/lib/guideShopping";
 import {primaryPicks,GUIDE_INTENT} from "@/lib/giftDiscovery";
@@ -168,7 +169,7 @@ export default async function GuidePage({ params }: PageProps) {
             <img src={guideArtwork(slug)} alt="" width={800} height={450} />
           </div>}
         </header>
-        <GuideShopping slug={slug} picks={picks} verified={verified}>
+        <GuideShopping slug={slug} picks={picks} verified={verified} introduction={<GuideMagazineIntro slug={slug}/>}>
           <GuideEditorial editorial={editorial} slug={slug} />
           <GuideTrust title={editorial.title} slug={slug} publicationDate={publicationDate} picks={picks} verified={verified}/>
           <RelatedEditorialGuides slug={slug}/>
@@ -250,6 +251,7 @@ export default async function GuidePage({ params }: PageProps) {
         </section>
       )}
 
+      {editorial && <GuideMagazineIntro slug={slug}/>}
       {editorial && <GuideEditorial editorial={editorial} slug={slug} />}
       <section className="guide-products" aria-labelledby="guide-products-title">
         <div className="section-heading">

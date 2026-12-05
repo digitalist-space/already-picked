@@ -26,3 +26,6 @@ Every buying guide, category page, and product ingestion pipeline must enforce s
    - Target a focused, high-conviction shortlist (typically **12–25 distinct products per guide** depending on category breadth) rather than 50–70+ overlapping items.
 
 ---
+
+## Magazine-style editorial introductions
+Every new buying guide must have a distinct authored introduction, normally 100–180 words in three short paragraphs, and a specific editorial headline. Explain the real-life context, who benefits, practical trade-offs and how the shortlist is organized. Write for the reader, not search engines; avoid generic affiliate boilerplate, keyword stuffing, exaggerated claims, invented personal experiences, fabricated hands-on testing or fictitious research. Keep budget amounts as targets unless verified. Retain existing technical buying advice, FAQ and product curation separately. Introductions for the original guides live in data/guide-magazine-intros.json; include a matching entry for new guides before publication. Use a readable text section rather than additional cards or decoration. Never imply product photo rights, safety clearance or current stock.
