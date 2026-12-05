@@ -5,9 +5,7 @@ import {boundedJson,sameOrigin,correctionResponse as response} from "@/lib/corre
 export const runtime="nodejs";
 export async function POST(req:Request){
  if(!sameOrigin(req))return response({error:"Cross-origin request denied."},403);
- // Fixture key is usable only in CI's explicitly enabled non-Vercel fixture environment.
- const expected=process.env.ALREADYPICKED_QA_FIXTURE==="1"&&!process.env.VERCEL&&process.env.CI==="true"?"qa-corrections-key":process.env.THEMECART_ADMIN_KEY;
- if(!authorizedAdmin(req.headers.get("x-admin-key"),expected))return response({error:"Unauthorized."},401);
+ if(!authorizedAdmin(req.headers.get("x-admin-key")))return response({error:"Unauthorized."},401);
  let body;try{body=await boundedJson(req);if(!body||typeof body!=="object")throw Error();}catch{return response({error:"Invalid request."},400);}
  try{
  const store=correctionsStore();

@@ -5,14 +5,14 @@ const hashKey=prefix+"records";
 const statusKeys=CORRECTION_STATUSES.map(s=>prefix+"status:"+s);
 const countScript=`return {redis.call('ZCARD',KEYS[1]),redis.call('ZCARD',KEYS[2]),redis.call('ZCARD',KEYS[3]),redis.call('ZCARD',KEYS[4])}`;
 const createScript=`
-local previous=redis.call('GET',KEYS[3])
-if previous then return {'duplicate',previous} end
 local n=redis.call('INCR',KEYS[4])
 if n==1 then redis.call('EXPIRE',KEYS[4],3600) end
 if n>10 then return {'limited',''} end
 local global=redis.call('INCR',KEYS[5])
 if global==1 then redis.call('EXPIRE',KEYS[5],3600) end
 if global>200 then return {'limited',''} end
+local previous=redis.call('GET',KEYS[3])
+if previous and redis.call('HEXISTS',KEYS[1],previous)==1 then return {'duplicate',previous} end
 if redis.call('HLEN',KEYS[1])>=5000 then return {'full',''} end
 redis.call('HSET',KEYS[1],ARGV[1],ARGV[2])
 redis.call('ZADD',KEYS[2],ARGV[3],ARGV[1])
@@ -51,7 +51,7 @@ export function redisCorrectionCall(url:string|undefined,token:string|undefined,
  let endpoint:URL;try{endpoint=new URL(url||"");if(endpoint.protocol!=="https:"||endpoint.username||endpoint.password||endpoint.search||endpoint.hash||endpoint.pathname!=="/")throw Error();}catch{throw new CorrectionsUnavailable("Correction storage is not configured.");}
  if(!token)throw new CorrectionsUnavailable("Correction storage is not configured.");
  return async command=>{try{
- const r=await fetcher(endpoint.href,{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(command),cache:"no-store",signal:AbortSignal.timeout(8000)});
+ const r=await fetcher(endpoint.href,{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(command),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
  const j=await r.json();if(!r.ok||!j||typeof j!=="object"||"error" in j||!("result" in j))throw Error();
  return j.result;
  }catch{throw new CorrectionsUnavailable("Correction storage is temporarily unavailable.");}};
@@ -84,9 +84,9 @@ export function createCorrectionsStore(call:RedisCall,secret:string){
  };
 }
 // Test-only local store. Never enabled in Vercel or ordinary production deployments.
-const fixtureRecords=new Map<string,CorrectionRecord>();
-const fixtureFingerprints=new Map<string,string>();
-function fixtureStore(){
+const fixtureGlobal=globalThis as typeof globalThis&{__alreadypickedQaCorrections?:{records:Map<string,CorrectionRecord>;fingerprints:Map<string,string>}};
+const {records:fixtureRecords,fingerprints:fixtureFingerprints}=fixtureGlobal.__alreadypickedQaCorrections??={records:new Map(),fingerprints:new Map()};
+function fixtureStore():ReturnType<typeof createCorrectionsStore>{
  return {
  async submit(input:CorrectionInput,guideTitle:string,productName:string|null):Promise<CreateResult>{const fingerprint=JSON.stringify(input);const prior=fixtureFingerprints.get(fingerprint);if(prior)return {outcome:"duplicate",id:prior};const id=randomUUID(),now=new Date().toISOString();fixtureRecords.set(id,{...input,id,guideTitle,productName,createdAt:now,updatedAt:now,status:"New"});fixtureFingerprints.set(fingerprint,id);return {outcome:"created",id};},
  async counts(){const result={...EMPTY_COUNTS};for(const r of fixtureRecords.values())result[r.status]++;return result;},
