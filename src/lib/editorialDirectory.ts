@@ -1,8 +1,7 @@
 import { EDITORIAL_GUIDES, getGuideEditorial } from "./guideEditorial";
 import type { LandingPage } from "./types";
 
-// The fourteen routes already published on the public site when this edition
-// was authored. Editorial publications are independent of retailer listings.
+// The fifteen published guide slugs confirmed against the catalog workbook. Editorial publications are independent of retailer listings.
 export function editorialDirectory(): { page: LandingPage; productCount: number }[] {
   return Object.entries(EDITORIAL_GUIDES).map(([themeSlug, editorial]) => ({
     page: {

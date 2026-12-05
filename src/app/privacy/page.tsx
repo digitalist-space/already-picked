@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+export const metadata: Metadata = { title: "Privacy and Analytics", description: "How AlreadyPicked handles visitor data and analytics choices.", alternates: { canonical: "/privacy" } };
+export default function PrivacyPage() {
+  return <div className="guide-page"><header className="guide-hero"><div><p className="eyebrow">Site information</p><h1>Privacy and analytics</h1><p>Updated December 4, 2026</p></div></header>
+  <section className="guide-about space-y-5">
+  <h2>Visiting AlreadyPicked</h2><p>Our public buying guides can be read without creating an account or entering personal information. Our hosting provider, Vercel, may process technical request information such as IP address, browser information and requested pages to deliver and secure the site.</p>
+  <h2>Optional analytics</h2><p>Google Analytics is off unless you choose to allow it. If enabled, Google may receive page views, interactions, device and browser information and approximate location, and use cookies to distinguish visits. We use these measurements to understand site usage. Advertising personalization and Google signals are disabled in our site configuration. Read <a className="underline" href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites using its services</a> and <a className="underline" href="https://policies.google.com/privacy">Google&apos;s privacy policy</a>.</p>
+  <h2>Your choices</h2><p>Use the analytics controls in the footer of any page to opt in or keep analytics off. We save your choice in your browser&apos;s local storage. You can change it at any time, clear cookies and local storage through your browser, or use browser privacy controls. Turning analytics off stops future collection through our analytics script; it does not undo information previously collected.</p>
+  <h2>Retailer and affiliate links</h2><p>When affiliate links are enabled, a retailer may receive the referral identifier and technical information when you choose to follow a link. The retailer may place or recognize cookies, measure purchases and process information according to its own privacy policy. Amazon&apos;s <a className="underline" href="https://www.amazon.com/privacy">privacy notice</a> explains its practices. AlreadyPicked does not handle your retailer payment or order information.</p>
+  <h2>Other services</h2><p>External sites operate under their own policies. For hosting information, see <a className="underline" href="https://vercel.com/legal/privacy-policy">Vercel&apos;s privacy policy</a>.</p>
+  <Link className="underline" href="/">Return to AlreadyPicked</Link></section></div>;
+}

@@ -188,7 +188,7 @@ export default function CompareTable({ products }: { products: Product[] }) {
                 <a
                   href={p.affiliateUrl}
                   target="_blank"
-                  rel="noopener noreferrer nofollow sponsored"
+                  rel="noopener nofollow sponsored" referrerPolicy="strict-origin-when-cross-origin"
                   className="inline-block rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-amber-600"
                 >
                   View on Amazon

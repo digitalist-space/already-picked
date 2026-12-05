@@ -19,7 +19,7 @@ export default function GuideEditorial({ editorial, slug }: { editorial: Editori
             <h3 className="font-semibold">{option.name}</h3>
             <p className="mt-2 text-sm leading-6"><strong>Choose it if:</strong> {option.choose}</p>
             <p className="mt-2 text-sm leading-6"><strong>Watch out for:</strong> {option.tradeoff}</p>
-            {links[option.name] && <a className="mt-3 inline-block text-sm font-semibold underline" href={links[option.name]} rel="nofollow sponsored noopener noreferrer" target="_blank">View on Amazon (paid link)</a>}
+            {links[option.name] && <a className="mt-3 inline-block text-sm font-semibold underline" href={links[option.name]} rel="nofollow sponsored noopener" referrerPolicy="strict-origin-when-cross-origin" target="_blank">View on Amazon (paid link)</a>}
           </article>
         ))}
       </div>
