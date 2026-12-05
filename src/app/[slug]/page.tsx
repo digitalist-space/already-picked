@@ -5,6 +5,7 @@ import ProductGrid from "@/components/ProductGrid";
 import CuratedCatalog from "@/components/CuratedCatalog";
 import { getPublicCuratedCatalog } from "@/lib/curatedCatalog";
 import GuideEditorial from "@/components/GuideEditorial";
+import { guideArtwork } from "@/lib/guideArtwork";
 import { getGuideEditorial } from "@/lib/guideEditorial";
 import { editorialDirectory, getEditorialLandingPage } from "@/lib/editorialDirectory";
 import { isCatalogEnabled } from "@/lib/affiliate";
@@ -147,6 +148,10 @@ export default async function GuidePage({ params }: PageProps) {
         <header className="guide-hero">
           <div><p className="eyebrow">{editorial.category} buying guide</p><h1>{editorial.title}</h1>
           <div className="guide-facts"><span>Editorial buying advice</span><span>Published December 2026</span></div></div>
+          {guideArtwork(slug) && <div className="guide-hero-artwork">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={guideArtwork(slug)} alt="" width={800} height={450} />
+          </div>}
         </header>
         <GuideEditorial editorial={editorial} slug={slug} />
         <section className="guide-products" aria-labelledby="curated-picks-title"><div className="section-heading"><div><p className="eyebrow">AlreadyPicked shortlist</p><h2 id="curated-picks-title">Our selected products</h2></div><p>Compare the types and product references below.</p></div><CuratedCatalog picks={picks} returnTo={`/${slug}`} /><Link className="mt-5 inline-block underline" href="/#guides">Explore more buying guides</Link></section>

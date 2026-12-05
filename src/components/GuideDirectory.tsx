@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { LandingPage } from "@/lib/types";
+import { guideArtwork } from "@/lib/guideArtwork";
 
 export interface GuideSummary {
   page: LandingPage;
@@ -138,11 +139,14 @@ export default function GuideDirectory({
                 className="guide-card-media"
                 aria-label={`Explore ${page.pageTitle}`}
               >
-                {page.heroImageUrl || representativeImageUrl ? (
+                {page.heroImageUrl || representativeImageUrl || guideArtwork(page.themeSlug) ? (
                   // Remote sources vary by workbook; a regular img keeps them flexible.
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={page.heroImageUrl || representativeImageUrl}
+                    src={page.heroImageUrl || representativeImageUrl || guideArtwork(page.themeSlug)}
+                    className={page.heroImageUrl || representativeImageUrl ? undefined : "guide-editorial-art"}
+                    loading="lazy"
+                    decoding="async"
                     alt=""
                   />
                 ) : (
