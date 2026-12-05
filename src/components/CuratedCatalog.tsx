@@ -11,7 +11,7 @@ export function CuratedShopLink({pick,checkPrice=false}: {pick:CuratedPick;check
 }
 export function CuratedDisclosure({picks}: {picks:CuratedPick[]}) {
   return <div className="curated-disclosure">
-    <p>These are selected product references, not live price or stock listings. Confirm the current price, availability, dimensions and suitability on the retailer page before buying. Only independently authorized photos and verified attributes are shown where available; live prices and ratings are not displayed here.</p>
+    <p>Prices and availability can change. Check the exact item on Amazon before ordering. Only independently authorized photos and verified specifications are displayed.</p>
     {picks.some((pick)=>pick.paid) && <p><strong>Affiliate disclosure:</strong> As an Amazon Associate, I earn from qualifying purchases. Links marked as paid may earn us a commission.</p>}
   </div>;
 }
@@ -21,8 +21,8 @@ export function CuratedProductCard({pick,evidence,label,reason,selected,disabled
  {evidence?.image&&<figure className="verified-product-image">
  {/* eslint-disable-next-line @next/next/no-img-element */}
  <img src={evidence.image.path} alt={pick.name} loading="lazy" width={320} height={160}/><figcaption className="curated-pick-reference">{evidence.image.credit}</figcaption></figure>}
- <p className="curated-pick-type">{label||pick.type}</p><h3 className="font-semibold leading-snug">{pick.name}</h3><p className="text-sm">{reason||"Selection focus: "+pick.useCase}</p>
- {label&&<p className="curated-pick-reference">{pick.type}</p>}
+ <p className="curated-pick-type">{label||pick.type}</p><h3 className="font-semibold leading-snug">{pick.name}</h3><p className="product-editorial-reason">{reason||pick.description||"Consider this option alongside other products in the guide."}</p>{pick.check&&<p className="product-editorial-check"><strong>Worth checking:</strong> {pick.check}</p>}
+ 
  {facts.length>0&&<dl className="space-y-2 text-sm">{facts.slice(0,3).map(([key,fact])=><div key={key}><dt className="font-semibold inline">{key}: </dt><dd className="inline">{fact.value} <a href={fact.source} className="underline text-xs" target="_blank" rel="noopener" aria-label={key+" source, verified "+fact.verifiedOn}>Source</a><span className="curated-pick-reference block">Verified <time dateTime={fact.verifiedOn}>{fact.verifiedOn}</time></span></dd></div>)}</dl>}
  <details className="product-detail"><summary>Product details &amp; checks</summary><div className="space-y-2 mt-2"><p>Listing reference: {pick.id}</p><p>Confirm the exact variant, suitability, current price and availability before ordering.</p>{!facts.length&&<p>No independently verified specifications are recorded yet.</p>}{facts.slice(3).map(([key,fact])=><p key={key}>{key}: {fact.value} <a className="underline" href={fact.source} target="_blank" rel="noopener">Source · {fact.verifiedOn}</a></p>)}</div></details>
  <div className="shopping-product-actions"><CuratedShopLink pick={pick} checkPrice/><div className="shopping-secondary-actions"><SaveGiftButton id={pick.id}/><button type="button" aria-pressed={selected} disabled={disabled} onClick={onCompare} className="curated-action curated-action-secondary">{selected?"Remove from compare":"Add to compare"}</button></div></div>

@@ -6,7 +6,7 @@ const product: Product = {id:"1",asin:"B012345678",title:"Acme clip-on book ligh
 const guide={slug:"book-guide",title:"Book guide"};
 test("curated projection sends only explicitly allowed editorial references",()=>{
  const p=publicCuratedPick(product,guide,"digitalist0d-20")!;
- assert.deepEqual(Object.keys(p).sort(),["id","name","type","category","useCase","href","paid","guides"].sort());
+ assert.deepEqual(Object.keys(p).sort(),["id","name","kind","description","check","type","category","useCase","href","paid","guides"].sort());
  assert.equal(p.id,"B012345678");
  assert.equal(p.href,"https://www.amazon.com/dp/B012345678");
  assert.equal(p.paid,false);

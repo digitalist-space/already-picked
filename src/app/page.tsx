@@ -1,5 +1,5 @@
 import Link from "next/link";
-import SeasonalCollection from "@/components/SeasonalCollection";
+import EditorialFrontPage from "@/components/EditorialFrontPage";
 export const revalidate=3600;
 import { isCatalogEnabled } from "@/lib/affiliate";
 import { getPublicCuratedCatalog } from "@/lib/curatedCatalog";
@@ -17,16 +17,8 @@ export default async function Home() {
     const guides = entries.map(({page,productCount})=>({page,productCount}));
     return (
       <>
-        <section className="home-hero">
-          <div className="home-hero-inner">
-            <p className="eyebrow">Better picks, less searching</p>
-            <h1>Choose the right gift or everyday product.</h1>
-            <p className="hero-copy">Make a better buying decision before opening a store. Our guides explain what matters, which options suit different people, and what to check before spending money.</p>
-            <div className="hero-actions"><Link className="primary-action" href="/gift-finder">Find a gift</Link><a className="secondary-action" href="#guides">Explore buying guides</a><Link className="secondary-action" href="/products">Browse selected products</Link><Link className="secondary-action" href="/editorial-methodology">How we pick</Link></div>
-            <div className="hero-proof"><span>Practical use cases</span><span>Meaningful trade-offs</span><span>Independent buying advice</span></div>
-          </div>
-        </section>
-        <SeasonalCollection/><section className="home-directory" id="guides"><GuideDirectory guides={guides} /></section><section className="home-directory"><div className="directory-heading"><div><p className="eyebrow">Thoughtful combinations</p><h2>Gift bundles</h2></div><Link href="/bundles" className="underline">Explore bundles →</Link></div><p>Combine complementary gift ideas within a spending target.</p></section><section className="home-directory"><div className="directory-heading"><div><p className="eyebrow">Shop smarter</p><h2>Buying research & decision tools</h2></div><Link className="underline" href="/research">Explore articles →</Link></div><p>Learn to compare gifts, choose a game for your group, and avoid paying for features you will not use.</p></section>
+        <EditorialFrontPage/>
+        <section className="home-directory magazine-directory" id="guides"><GuideDirectory guides={guides} /></section>
       </>
     );
   }

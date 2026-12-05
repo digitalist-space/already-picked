@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import ProductGrid from "@/components/ProductGrid";
 import GuideShopping from "@/components/GuideShopping";
 import GuideMagazineIntro from "@/components/GuideMagazineIntro";
+import {getMagazineIntro} from "@/lib/guideMagazine";
 import GuideTrust from "@/components/GuideTrust";
 import {compactIntro} from "@/lib/guideShopping";
 import {primaryPicks,GUIDE_INTENT} from "@/lib/giftDiscovery";
@@ -163,13 +164,13 @@ export default async function GuidePage({ params }: PageProps) {
         <header className={"guide-hero guide-hero-compact"+(guideArtwork(slug)?"":" no-art")}>
           <div><p className="eyebrow">{editorial.category} buying guide</p><div className="guide-title-row"><h1>{editorial.title}</h1><ShareGuide slug={slug} title={editorial.title}/></div><p className="guide-hero-summary">{compactIntro(editorial.intro)}</p>
           <div className="guide-facts"><span>{picks.length} curated {picks.length===1?"selection":"selections"}</span>{budget!=null&&<span>Target under ${budget}</span>}<span>Independent buying advice</span></div>
-          <div className="guide-hero-actions">{top.length>0&&<a href="#primary-picks-heading" className="curated-action curated-action-primary">Explore top picks</a>}{picks.length>0&&<a href="#curated-picks-title" className={top.length?"curated-action curated-action-secondary":"curated-action curated-action-primary"}>All products</a>}<a href="#buying-advice-title" className="curated-action curated-action-secondary">Buying advice</a></div></div>
+          <div className="guide-hero-actions">{top.length>0&&<a href="#primary-picks-heading" className="curated-action curated-action-primary">Explore top picks</a>}{picks.length>0&&<a href="#curated-picks-title" className={top.length?"curated-action curated-action-secondary":"curated-action curated-action-primary"}>All products</a>}<a href="#buying-advice-title" className="magazine-text-link">Buying advice</a></div></div>
           {guideArtwork(slug) && <div className="guide-hero-artwork">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={guideArtwork(slug)} alt="" width={800} height={450} />
           </div>}
         </header>
-        <GuideShopping slug={slug} picks={picks} verified={verified} introduction={<GuideMagazineIntro slug={slug}/>}>
+        <GuideShopping slug={slug} picks={picks} verified={verified} introduction={getMagazineIntro(slug)?<GuideMagazineIntro slug={slug}/>:undefined}>
           <GuideEditorial editorial={editorial} slug={slug} />
           <GuideTrust title={editorial.title} slug={slug} publicationDate={publicationDate} picks={picks} verified={verified}/>
           <RelatedEditorialGuides slug={slug}/>
