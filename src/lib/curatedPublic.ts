@@ -2,6 +2,7 @@ import type { Product } from "./types";
 import { activeAssociateTag, buildAmazonUrl } from "./affiliate.ts";
 import { editorialBestFor } from "./guideCuration.ts";
 import { productIdentity } from "./productIdentity.ts";
+import reviewedCopy from "../../data/reviewed-product-editorial.json" with {type:"json"};
 
 // Explicit allowlist, never pass a raw Product to a public client component.
 // Names identify the selected listing; no seller descriptions, images, prices,
@@ -29,7 +30,7 @@ export function publicCuratedPick(product: Product, guide: { slug: string; title
   const type = clean(product.subcategory || product.category || "Product");
   // Do not use the ranking-generated "best", "popular" or "budget" badges.
   const useCase = clean(editorialBestFor(product).replace(/^(?:Best|Most popular)\s+/i,""));
-  const identity=productIdentity(product.title,type);
+  const identity=Object.hasOwn(reviewedCopy,asin)?reviewedCopy[asin as keyof typeof reviewedCopy]:productIdentity(product.title,type);
   return { id: asin, ...identity, type,
     category: clean(product.category || "Other"), useCase: useCase || type,
     href: buildAmazonUrl(asin, configuredTag), paid: Boolean(activeAssociateTag(configuredTag)),

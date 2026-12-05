@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import ProductGrid from "@/components/ProductGrid";
 import GuideShopping from "@/components/GuideShopping";
 import GuideMagazineIntro from "@/components/GuideMagazineIntro";
+import {getMagazineIntro} from "@/lib/guideMagazine";
 import GuideTrust from "@/components/GuideTrust";
 import {compactIntro} from "@/lib/guideShopping";
 import {primaryPicks,GUIDE_INTENT} from "@/lib/giftDiscovery";
@@ -169,7 +170,7 @@ export default async function GuidePage({ params }: PageProps) {
             <img src={guideArtwork(slug)} alt="" width={800} height={450} />
           </div>}
         </header>
-        <GuideShopping slug={slug} picks={picks} verified={verified} introduction={<GuideMagazineIntro slug={slug}/>}>
+        <GuideShopping slug={slug} picks={picks} verified={verified} introduction={getMagazineIntro(slug)?<GuideMagazineIntro slug={slug}/>:undefined}>
           <GuideEditorial editorial={editorial} slug={slug} />
           <GuideTrust title={editorial.title} slug={slug} publicationDate={publicationDate} picks={picks} verified={verified}/>
           <RelatedEditorialGuides slug={slug}/>

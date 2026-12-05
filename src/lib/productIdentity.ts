@@ -81,7 +81,7 @@ export function matchesProductAngle(p:Matchable,label:string,pattern:string){
  if(["Mechanical challenge","Twist challenge","Sliding challenge","Logic problems","Assembly challenge"].includes(label))return !!required?.includes(kind);
  // Ambiguous material alone doesn't establish format or a specific feature.
  const strict:Record<string,string>={"Cone incense":"\\bcone\\b","Stick incense":"\\bsticks?\\b|\\bboat\\b","Slow return":"\\bslow[- ]?(?:return|rise)\\b|\\bnice cube\\b|\\bdream drop\\b","Clip-on charm":"\\bclip[- ]on\\b|\\bcarabiner\\b|\\bclasp\\b","Name charm":"\\bname\\b|\\bengraved\\b","Open-ended building":"\\bclassic\\b|\\bbrick box\\b|\\bassortment\\b","Quick group play":"\\bparty game\\b|\\bfamily game\\b|\\bmatching game\\b|\\bspeed game\\b","Organization":"\\b(?:desk|pen|pencil)\\s+(?:organizer|holder|tray)\\b","Drink accessory":"\\bcoasters?\\b|\\bmugs?\\b"};
- return new RegExp(strict[label]||"(?:"+pattern+")","i").test(p.name);
+ return new RegExp(strict[label]||"\\b(?:"+pattern.replace(/weav\b/g,"weav(?:e|es|ing)")+")\\b","i").test(p.name);
 }
 export function matchesBundleRole(p:Matchable,label:string){
  const kind=identityKind(p);
