@@ -1,4 +1,6 @@
 import Link from "next/link";
+import SeasonalCollection from "@/components/SeasonalCollection";
+export const revalidate=3600;
 import { isCatalogEnabled } from "@/lib/affiliate";
 import { getPublicCuratedCatalog } from "@/lib/curatedCatalog";
 import GuideDirectory from "@/components/GuideDirectory";
@@ -24,7 +26,7 @@ export default async function Home() {
             <div className="hero-proof"><span>Practical use cases</span><span>Meaningful trade-offs</span><span>Independent buying advice</span></div>
           </div>
         </section>
-        <section className="home-directory" id="guides"><GuideDirectory guides={guides} /></section><section className="home-directory"><div className="directory-heading"><div><p className="eyebrow">Shop smarter</p><h2>Buying research & decision tools</h2></div><Link className="underline" href="/research">Explore articles →</Link></div><p>Learn to compare gifts, choose a game for your group, and avoid paying for features you will not use.</p></section>
+        <section className="home-directory" id="guides"><GuideDirectory guides={guides} /></section><SeasonalCollection/><section className="home-directory"><div className="directory-heading"><div><p className="eyebrow">Thoughtful combinations</p><h2>Gift bundles</h2></div><Link href="/bundles" className="underline">Explore bundles →</Link></div><p>Combine complementary gift ideas within a spending target.</p></section><section className="home-directory"><div className="directory-heading"><div><p className="eyebrow">Shop smarter</p><h2>Buying research & decision tools</h2></div><Link className="underline" href="/research">Explore articles →</Link></div><p>Learn to compare gifts, choose a game for your group, and avoid paying for features you will not use.</p></section>
       </>
     );
   }
