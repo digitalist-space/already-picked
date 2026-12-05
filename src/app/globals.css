@@ -1172,3 +1172,8 @@ select {
  .guide-compare-tray .curated-action { padding:.5rem .65rem; }
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+
+.guide-faq-list { display:grid;gap:.15rem; }
+#book-lover,#better-desk,#game-night,#creative-afternoon { scroll-margin-top:8rem; }
+.guide-shopping-content { grid-template-columns:minmax(0,1fr); }
+.guide-section-nav { max-width:100%; }

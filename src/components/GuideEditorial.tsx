@@ -32,7 +32,7 @@ export default function GuideEditorial({ editorial, slug }: { editorial: Editori
         </section>
         <section className="guide-editorial-panel" aria-labelledby="buying-faq-title">
           <h2 id="buying-faq-title">Common buying questions</h2>
-          <dl>
+          <div className="guide-faq-list">
             {editorial.faq.map(({ question, answer }) => (
               <details key={question} className="guide-faq-item">
                 <summary>{question}</summary>

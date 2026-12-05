@@ -5,7 +5,7 @@ export function guideDecisions(slug:string,picks:CuratedPick[]):GuideDecision[]{
  if(!Object.hasOwn(GUIDE_INTENT,slug))return [];
  return GUIDE_INTENT[slug].angles.map(([label,pattern,reason],index)=>{
   const regex=new RegExp(pattern,"i");
-  const matches=picks.filter(p=>regex.test([p.name,p.useCase,p.type].join(" ")));
+  const matches=picks.filter(p=>p.guides.some(g=>g.slug===slug)&&regex.test([p.name,p.useCase,p.type].join(" ")));
   return {id:"angle-"+index,label,reason,ids:[...new Set(matches.map(p=>p.id))],types:[...new Set(matches.map(p=>p.type))].sort()};
  });
 }
