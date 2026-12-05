@@ -1,0 +1,2 @@
+import test from "node:test";import assert from "node:assert/strict";import {validateOverride} from "./editorialDraft.ts";
+test("editorial drafts accept bounded edits and reject unknown fields and fabricated taxonomies",()=>{assert.deepEqual(validateOverride({budget:15,recipients:["Friend","Friend"]}),{budget:15,recipients:["Friend"]});assert.throws(()=>validateOverride({image:"unsafe"}));assert.throws(()=>validateOverride({recipients:["Invented"]}));assert.throws(()=>validateOverride({intro:"too short"}));assert.throws(()=>validateOverride({budget:99}));});
