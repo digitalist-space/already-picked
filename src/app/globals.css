@@ -1106,3 +1106,69 @@ select {
 .verified-product-image figcaption { margin-top:.3rem; }
 @media(max-width:900px){.gift-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:640px){.gift-form-grid{grid-template-columns:1fr;}.site-header>div{height:auto;min-height:3.5rem;flex-wrap:wrap;gap:.4rem;padding-top:.5rem;padding-bottom:.5rem;}.site-nav{flex-wrap:wrap;gap:.7rem!important;}.site-nav a:first-child{display:inline;}}
+
+/* Shopping-first guide layout. The sticky section nav measures the real header height. */
+.shopping-guide { --guide-header-height: 3.5rem; --guide-scroll-offset: 8.5rem; }
+.shopping-guide [id] { scroll-margin-top: var(--guide-scroll-offset); }
+.shopping-guide #curated-picks-title { scroll-margin-top: var(--guide-scroll-offset); }
+.guide-hero-compact { grid-template-columns: minmax(0,1fr) minmax(9rem,14rem); align-items:center; gap:1.25rem; padding:clamp(1rem,2vw,1.65rem); margin-bottom:1rem; }
+.guide-hero-compact.no-art { grid-template-columns:minmax(0,1fr); }
+.guide-hero-compact h1 { font-size:clamp(1.75rem,3vw,2.65rem); }
+.guide-hero-compact .guide-hero-artwork { width:100%; max-width:14rem; justify-self:end; border-radius:.8rem; }
+.guide-hero-actions { display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem; }
+.guide-hero-compact .guide-facts { margin-top:.7rem; }
+.guide-section-nav { position:sticky; top:var(--guide-header-height); z-index:30; display:flex; align-items:center; gap:.2rem; overflow-x:auto; overscroll-behavior-x:contain; background:var(--paper); border:1px solid var(--line); border-radius:.75rem; padding:.3rem; margin-bottom:1.25rem; }
+.guide-section-nav a { display:flex; align-items:center; flex-shrink:0; white-space:nowrap; min-height:44px; padding:.5rem .8rem; border-radius:.5rem; color:var(--forest-dark); font-size:.84rem; font-weight:650; }
+.guide-section-nav a[aria-current="location"] { background:var(--forest); color:white; }
+.guide-section-nav a:focus-visible,.guide-faq-item summary:focus-visible,.product-detail summary:focus-visible,.guide-trust-details summary:focus-visible { outline:2px solid var(--forest); outline-offset:2px; }
+.guide-shopping-content { display:grid;gap:2rem; }
+.guide-shopping-content.has-comparison { padding-bottom:6rem; }
+.guide-shopping-content .guide-editorial,.guide-shopping-content .related-guides { margin:0; }
+.guide-shopping-section h2,.guide-trust h2 { font-size:clamp(1.4rem,2.3vw,2rem);font-weight:760;letter-spacing:-.035em;line-height:1.15; }
+.guide-decision h2,.guide-decision-assistant h2 { margin:.3rem 0 .55rem; }
+.guide-decision-rows { margin-top:1rem; }
+.guide-decision-row { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center;padding:.8rem 0;border-top:1px solid var(--line); }
+.guide-decision-row h3,.guide-assistant-answer h3 { font-size:1rem;font-weight:750;color:var(--forest-dark); }
+.guide-decision-row p,.guide-assistant-answer p { color:var(--foreground);font-size:.9rem;line-height:1.6;margin-top:.2rem; }
+.guide-filter-area { margin:1rem 0;display:grid;gap:.8rem; }
+.guide-type-chips { display:flex;flex-wrap:wrap;gap:.45rem; }
+.guide-type-chips button { min-height:44px;gap:.35rem; }
+.guide-type-chips button[aria-pressed="true"] { background:var(--forest);color:white; }
+.guide-filter-area .curated-filter { max-width:38rem; }
+.guide-filter-label { background:var(--mint);color:var(--forest-dark);padding:.65rem .85rem;border-radius:.65rem;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;font-size:.86rem; }
+.shopping-product-card .product-detail { font-size:.78rem;line-height:1.55;color:var(--ink-muted); }
+.product-detail summary,.guide-trust-details summary,.guide-faq-item summary { cursor:pointer;font-weight:650;color:var(--forest-dark);padding:.4rem 0; }
+.shopping-product-actions { margin-top:auto;display:grid;gap:.5rem;padding-top:.55rem; }
+.shopping-product-actions > a { min-height:44px;width:100%; }
+.shopping-secondary-actions { display:flex;gap:.5rem;flex-wrap:wrap; }
+.shopping-secondary-actions > button { flex:1 1 auto;min-height:44px; }
+.guide-decision-assistant { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.25rem;align-items:start; }
+.guide-assistant-choices { display:grid;gap:.3rem;margin-top:.9rem;min-width:0; }
+.guide-assistant-choices legend { font-size:.88rem;font-weight:600;margin-bottom:.4rem; }
+.guide-assistant-choices label { display:flex;gap:.65rem;align-items:center;padding:.5rem .7rem;min-height:44px;border:1px solid var(--line);border-radius:.55rem;cursor:pointer; }
+.guide-assistant-choices input { accent-color:var(--forest); }
+.guide-assistant-choices label:has(input:checked) { border-color:var(--forest);background:var(--mint); }
+.guide-assistant-answer { background:#e3f1eb;border-radius:.75rem;padding:1.15rem; }
+.guide-assistant-answer button { margin-top:.9rem; }
+.guide-faq-item { border-top:1px solid var(--line);padding:.45rem 0; }
+.guide-faq-item summary { min-height:44px; }
+.guide-faq-item p { padding:.3rem 0 .7rem;font-size:.92rem;line-height:1.65;color:var(--ink-muted); }
+.guide-trust .guide-trust-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.5rem;margin:1rem 0; }
+.guide-trust-details { border-top:1px solid var(--line);padding:.6rem 0;margin-bottom:.6rem; }
+.guide-compare-tray { position:fixed;bottom:0;left:0;right:0;z-index:45;background:var(--paper);border-top:1px solid #a9b9af;box-shadow:0 -4px 18px #18231f16;padding: .7rem max(1rem,env(safe-area-inset-right)) calc(.7rem + env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left)); }
+.guide-compare-inner { max-width:76rem;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:.6rem; }
+.guide-compare-actions { display:flex;gap:.5rem;align-items:center; }
+.guide-compare-actions .curated-action { min-height:44px; }
+@media(max-width:640px){
+ .guide-hero-compact { grid-template-columns:minmax(0,1fr); }
+ .guide-hero-compact .guide-hero-artwork { display:none; }
+ .guide-section-nav { margin-left:-.35rem;margin-right:-.35rem; }
+ .guide-section-nav a { padding:.5rem .65rem; }
+ .guide-shopping-content { gap:1.5rem; }
+ .guide-decision-row { grid-template-columns:minmax(0,1fr);gap:.5rem; }
+ .guide-decision-row button { justify-self:start;min-height:44px; }
+ .guide-decision-assistant,.guide-trust .guide-trust-grid { grid-template-columns:minmax(0,1fr); }
+ .guide-compare-inner { font-size:.88rem; }
+ .guide-compare-tray .curated-action { padding:.5rem .65rem; }
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}

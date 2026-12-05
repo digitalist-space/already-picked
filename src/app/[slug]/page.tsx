@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductGrid from "@/components/ProductGrid";
-import CuratedCatalog from "@/components/CuratedCatalog";
+import GuideShopping from "@/components/GuideShopping";
+import GuideTrust from "@/components/GuideTrust";
+import {compactIntro,guideDecisions} from "@/lib/guideShopping";
+import {primaryPicks,GUIDE_INTENT} from "@/lib/giftDiscovery";
+import {BUNDLES} from "@/lib/shoppingGrowth";
 import { getPublicCuratedCatalog } from "@/lib/curatedCatalog";
 import GuideEditorial from "@/components/GuideEditorial";
-import PrimaryPicks from "@/components/PrimaryPicks";
 import RelatedEditorialGuides from "@/components/RelatedEditorialGuides";
 import GuideFeedback from "@/components/GuideFeedback";
-import ShareGuide from "@/components/ShareGuide";
 import {verifiedForIds} from "@/lib/verifiedProductFacts";
 import { guideArtwork } from "@/lib/guideArtwork";
 import { getGuideEditorial } from "@/lib/guideEditorial";
@@ -146,21 +148,32 @@ export default async function GuidePage({ params }: PageProps) {
   if (!isCatalogEnabled()) {
     if (!editorial) notFound();
     const {guides} = await getPublicCuratedCatalog();
-    const picks = guides.find(({page})=>page.themeSlug===slug)?.picks || [];
+    const entry = guides.find(({page})=>page.themeSlug===slug);
+    const picks=entry?.picks||[];
+    const verified=verifiedForIds(picks.map(p=>p.id));
+    const top=primaryPicks(slug,picks);
+    const budget=GUIDE_INTENT[slug]?.budget;
+    const relevantBundles=BUNDLES.filter(b=>b.parts.some(p=>p.guide===slug));
+    const publicationDate=entry?.page.createdDate||getEditorialLandingPage(slug)?.createdDate;
     return (
-      <div className="guide-page">
+      <div className="guide-page shopping-guide">
         <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/#guides">Buying guides</Link><span aria-hidden="true">/</span><span>{editorial.title}</span></nav>
-        <header className="guide-hero">
-          <div><p className="eyebrow">{editorial.category} buying guide</p><h1>{editorial.title}</h1>
-          <div className="guide-facts"><span>AlreadyPicked editorial team</span><span>Editorial content: December 2026</span></div>{picks.length > 0 && <a href="#curated-picks-title" className="guide-shortlist-jump">Explore {picks.length} selected products <span aria-hidden="true">↓</span></a>}</div>
+        <header className={"guide-hero guide-hero-compact"+(guideArtwork(slug)?"":" no-art")}>
+          <div><p className="eyebrow">{editorial.category} buying guide</p><h1>{editorial.title}</h1><p>{compactIntro(editorial.intro)}</p>
+          <div className="guide-facts"><span>{picks.length} curated {picks.length===1?"selection":"selections"}</span>{budget!=null&&<span>Target under ${budget}</span>}<span>Independent buying advice</span></div>
+          <div className="guide-hero-actions">{top.length>0&&<a href="#primary-picks-heading" className="curated-action curated-action-primary">Explore top picks</a>}{picks.length>0&&<a href="#curated-picks-title" className={top.length?"curated-action curated-action-secondary":"curated-action curated-action-primary"}>All products</a>}<a href={guideDecisions(slug,picks).length?"#quick-decision":"#buying-advice-title"} className="curated-action curated-action-secondary">Buying advice</a></div></div>
           {guideArtwork(slug) && <div className="guide-hero-artwork">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={guideArtwork(slug)} alt="" width={800} height={450} />
           </div>}
         </header>
-        <ShareGuide slug={slug} title={editorial.title}/><PrimaryPicks slug={slug} picks={picks}/>
-        <GuideEditorial editorial={editorial} slug={slug} />
-        <section className="guide-products" aria-labelledby="curated-picks-title"><div className="section-heading"><div><p className="eyebrow">AlreadyPicked shortlist</p><h2 id="curated-picks-title">Our selected products</h2></div><p>Compare the types and product references below.</p></div><CuratedCatalog picks={picks} returnTo={`/${slug}`} verified={verifiedForIds(picks.map(p=>p.id))} /><Link className="mt-5 inline-block underline" href="/#guides">Explore more buying guides</Link></section><RelatedEditorialGuides slug={slug}/><GuideFeedback/>
+        <GuideShopping slug={slug} picks={picks} verified={verified}>
+          <GuideEditorial editorial={editorial} slug={slug} />
+          <GuideTrust title={editorial.title} slug={slug} publicationDate={publicationDate} picks={picks} verified={verified}/>
+          <RelatedEditorialGuides slug={slug}/>
+          {relevantBundles.length>0&&<section className="guide-editorial-panel space-y-3" aria-labelledby="guide-bundles-title"><h2 id="guide-bundles-title">Make it a gift bundle</h2><p className="curated-disclosure">Complementary ideas with planned spending allocations, not live prices.</p>{relevantBundles.map(b=><div key={b.slug}><Link className="underline font-semibold" href={"/bundles#"+b.slug}>{b.title}</Link><p className="text-sm">{b.intro} Target: ${b.budget}.</p></div>)}</section>}
+          <GuideFeedback/>
+        </GuideShopping>
       </div>
     );
   }
