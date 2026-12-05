@@ -32,3 +32,6 @@ Every new buying guide must have a distinct authored introduction, normally 100â
 
 ## Product identity and editorial presentation
 Names must identify the actual listing in concise human language, not reproduce marketing keyword tails. Descriptions and caveats must be type-level advice unless independently verified. Never let broad guide metadata, generated use-case labels, or a matching keyword in an accessory title substitute for confirmed product identity. A sticker is not a journal; a material is not proof of compatible use. Unmatched bundle roles remain empty; do not fill them with questionable substitutions. Do not fabricate test results, prices or product photography.
+
+## Visitor corrections
+Store correction reports privately, independently of analytics consent. Never put visitor comments into public GitHub issues or the product Google Sheet. Only report success after durable storage acknowledges the write. Validate the guide and optional product association server-side, limit submissions and comment length, restrict status updates and deletion to authenticated administrators, and preserve no personal contact fields. Do not claim a production inbox is available until its private storage is configured.

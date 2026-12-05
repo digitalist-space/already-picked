@@ -1,5 +1,5 @@
 // No visitor-entered strings, personal list contents, search queries or IDs are sent.
-export type ShopEvent = "gift_finder_complete"|"guide_open"|"compare_open"|"gift_saved"|"gift_removed"|"retailer_click"|"guide_feedback"|"research_open"|"guide_correction";
+export type ShopEvent = "gift_finder_complete"|"guide_open"|"compare_open"|"gift_saved"|"gift_removed"|"retailer_click"|"guide_feedback"|"research_open";
 export function trackShopEvent(event:ShopEvent, count?:number){
  if(typeof window==="undefined")return false;
  try {

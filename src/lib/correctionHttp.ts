@@ -1,0 +1,4 @@
+export const correctionHeaders={"Cache-Control":"no-store","X-Robots-Tag":"noindex"};
+export function correctionResponse(data:unknown,status=200){return Response.json(data,{status,headers:correctionHeaders});}
+export function sameOrigin(req:Request){const origin=req.headers.get("origin");return (!origin||origin===new URL(req.url).origin)&&req.headers.get("sec-fetch-site")!=="cross-site";}
+export async function boundedJson(req:Request){if(!req.headers.get("content-type")?.toLowerCase().startsWith("application/json"))throw Error("Expected JSON.");const reader=req.body?.getReader();if(!reader)throw Error("Missing request.");const decoder=new TextDecoder();let bytes=0,text="";try{while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>8192){await reader.cancel();throw Error("Request is too large.");}text+=decoder.decode(value,{stream:true});}text+=decoder.decode();return JSON.parse(text);}finally{reader.releaseLock();}}
