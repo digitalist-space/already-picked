@@ -6,4 +6,4 @@
 export const CATALOG_CACHE_TAG = "catalog";
 
 /** Routes whose output depends on the catalog and must be purged with it. */
-export const CATALOG_PATHS = ["/", "/products", "/compare", "/sitemap.xml"];
+export const CATALOG_PATHS = [ "/gift-finder", "/bundles", "/saved", "/api/quality/catalog","/", "/products", "/compare", "/sitemap.xml"];

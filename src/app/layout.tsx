@@ -56,7 +56,7 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">
         {/* Header */}
-        <header className="site-header">
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:bg-white focus:p-3">Skip to content</a><header className="site-header">
           <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <Link href="/" className="site-brand">
               <span className="brand-mark">A</span>
@@ -74,7 +74,7 @@ export default function RootLayout({
         </header>
 
         {/* Main */}
-        <main className="flex-1">
+        <main id="main-content" className="flex-1">
           <ClientShell>{children}</ClientShell>
         </main>
 
