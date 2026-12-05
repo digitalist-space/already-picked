@@ -1,3 +1,4 @@
+import editorialFacts from "../../data/verified-editorial-facts.json" with {type:"json"};
 // Source-backed facts are optional. No historical retailer fields are used.
 // Owner supplies independently checked facts and explicitly licensed local images.
 export type VerifiedFact={value:string;source:string;verifiedOn:string};
@@ -63,6 +64,8 @@ export const PUBLISHER_FACTS:VerifiedProducts={
   }
 };
 export function verifiedForIds(ids:string[]):VerifiedProducts{
- const all=parseVerifiedProducts(process.env.ALREADYPICKED_VERIFIED_PRODUCTS_JSON);
+ const reviewed=parseVerifiedProducts(JSON.stringify(editorialFacts));
+ const external=parseVerifiedProducts(process.env.ALREADYPICKED_VERIFIED_PRODUCTS_JSON);
+ const all=Object.fromEntries([...new Set([...Object.keys(reviewed),...Object.keys(external)])].map(id=>[id,{...reviewed[id],...external[id],facts:{...reviewed[id]?.facts,...external[id]?.facts}}]));
  return Object.fromEntries(ids.filter(id=>Object.hasOwn(PUBLISHER_FACTS,id)||all[id]).map(id=>[id,{...PUBLISHER_FACTS[id],...all[id],facts:{...PUBLISHER_FACTS[id]?.facts,...all[id]?.facts}}]));
 }

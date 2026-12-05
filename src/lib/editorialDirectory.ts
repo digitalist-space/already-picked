@@ -1,3 +1,5 @@
+import newGuides from "../../data/editorial-new-guides.json";
+import {validateNewGuide} from "./editorialDraft";
 import { EDITORIAL_GUIDES, getGuideEditorial } from "./guideEditorial";
 import type { LandingPage } from "./types";
 
@@ -9,8 +11,8 @@ export function editorialDirectory(): { page: LandingPage; productCount: number 
       metaDescription: editorial.intro, pageHeading: editorial.title,
       introCopy: editorial.intro, aboutCopy: editorial.intro,
       primaryCategory: editorial.category, status: "published",
-      affiliateTag: "", heroImageUrl: "", createdDate: "2026-12-04",
-      updatedDate: "2026-12-04",
+      affiliateTag: "", heroImageUrl: "", createdDate: Object.hasOwn(newGuides,themeSlug)?validateNewGuide((newGuides as Record<string,unknown>)[themeSlug]).publishedOn:"2026-12-04",
+      updatedDate: Object.hasOwn(newGuides,themeSlug)?validateNewGuide((newGuides as Record<string,unknown>)[themeSlug]).publishedOn:"2026-12-04",
     },
     productCount: 0,
   }));

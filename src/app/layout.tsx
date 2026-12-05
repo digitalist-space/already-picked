@@ -86,7 +86,7 @@ export default function RootLayout({
             <p className="text-center text-xs leading-5 text-gray-500">
               {catalogEnabled ? <><strong>Affiliate Disclosure:</strong> As an Amazon Associate, I earn from qualifying purchases. Product prices and availability are subject to change; the retailer&apos;s current listing applies.</> : hasAffiliateSetup ? <>Affiliate Disclosure: As an Amazon Associate, I earn from qualifying purchases. Live retailer prices, images and ratings are not displayed.</> : <>Affiliate monetization is currently paused. Selected product references and buying guides remain available.</>}
             </p>
-            <p className="mt-4 text-center text-xs text-gray-400">
+            <p className="mt-4 text-center text-xs text-gray-600">
               &copy; {new Date().getFullYear()} AlreadyPicked. All
               rights reserved.
             </p>

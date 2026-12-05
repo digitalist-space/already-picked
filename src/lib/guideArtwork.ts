@@ -1,3 +1,4 @@
+import newGuides from "../../data/editorial-new-guides.json" with {type:"json"};
 // Original, locally hosted conceptual illustrations, not photographs of listings.
 const ARTWORK_SLUGS = new Set([
   "best-iphone-duo-cases",
@@ -17,5 +18,5 @@ const ARTWORK_SLUGS = new Set([
   "plush-soft-fluffy-keychain-charms-for-bags-under-5"
 ]);
 export function guideArtwork(slug: string): string | undefined {
-  return ARTWORK_SLUGS.has(slug) ? "/guide-art/" + slug + ".svg" : undefined;
+  return (ARTWORK_SLUGS.has(slug)||Object.hasOwn(newGuides,slug)) ? "/guide-art/" + slug + ".svg" : undefined;
 }

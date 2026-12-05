@@ -1,5 +1,6 @@
+import newGuides from "../../data/editorial-new-guides.json" with {type:"json"};
 import overrides from "../../data/editorial-overrides.json" with {type:"json"};
-import {validateOverride} from "./editorialDraft.ts";
+import {validateOverride,validateNewGuide} from "./editorialDraft.ts";
 import { EDITORIAL_GUIDES } from "./guideEditorial.ts";
 import type { CuratedPick } from "./curatedPublic.ts";
 
@@ -102,6 +103,7 @@ export const GUIDE_INTENT:Record<string,GuideIntent> = {
  ["Key ring","keychain|key ring|keyring","Check attachment strength and size for carrying keys."],
  ["Miniature charm","mini|small|tiny","A compact charm is less likely to obstruct bag zippers."]]),
 };
+for(const [slug,raw] of Object.entries(newGuides)){const d=validateNewGuide(raw);if(d.slug!==slug||Object.hasOwn(GUIDE_INTENT,slug))throw Error("Duplicate intent: "+slug);GUIDE_INTENT[slug]=d.intent;}
 for(const [slug,raw] of Object.entries(overrides)){if(!Object.hasOwn(GUIDE_INTENT,slug))continue;const draft=validateOverride(raw);if(draft.budget!==undefined)GUIDE_INTENT[slug].budget=draft.budget;for(const key of ["recipients","interests","occasions"] as const)if(draft[key])GUIDE_INTENT[slug][key]=draft[key];}
 export function matchesIntent(slug:string, criteria:GiftCriteria):boolean {
  const i=GUIDE_INTENT[slug]; if(!i)return false;
