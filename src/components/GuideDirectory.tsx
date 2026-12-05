@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { LandingPage } from "@/lib/types";
 import { guideArtwork } from "@/lib/guideArtwork";
+import {matchesIntent,recipients,occasions,interests,budgets,type GiftCriteria} from "@/lib/giftDiscovery";
+import {trackShopEvent} from "@/lib/analytics";
 
 export interface GuideSummary {
   page: LandingPage;
@@ -38,6 +40,7 @@ export default function GuideDirectory({
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState<GuideSort>("newest");
+  const [intent,setIntent]=useState<GiftCriteria>({recipient:"Anyone",occasion:"Any occasion",interest:"Anything",budget:null});
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -48,7 +51,8 @@ export default function GuideDirectory({
         page.pageTitle.toLowerCase().includes(query) ||
         page.introCopy.toLowerCase().includes(query) ||
         page.primaryCategory.toLowerCase().includes(query);
-      return matchesCategory && matchesSearch;
+      const activeIntent=intent.recipient!=="Anyone"||intent.occasion!=="Any occasion"||intent.interest!=="Anything"||intent.budget!==null;
+      return matchesCategory && matchesSearch && (!activeIntent||matchesIntent(page.themeSlug,intent));
     });
 
     return result.sort((a, b) => {
@@ -60,7 +64,7 @@ export default function GuideDirectory({
         ) || a.page.pageTitle.localeCompare(b.page.pageTitle)
       );
     });
-  }, [category, guides, search, sort]);
+  }, [category, guides, search, sort,intent]);
 
   return (
     <div>
@@ -112,6 +116,7 @@ export default function GuideDirectory({
         </select>
       </div>
 
+      <div className="gift-form-grid guide-intent-filters" aria-label="Shopping intent filters">{([{key:"recipient",label:"Recipient",values:recipients},{key:"occasion",label:"Occasion",values:occasions},{key:"interest",label:"Interest",values:interests}] as const).map(({key,label,values})=><label key={key} className="curated-filter">{label}<select className="curated-filter-control" value={intent[key]} onChange={e=>setIntent(old=>({...old,[key]:e.target.value}))}>{values.map(v=><option key={v}>{v}</option>)}</select></label>)}<label className="curated-filter">Budget target<select className="curated-filter-control" value={intent.budget??""} onChange={e=>setIntent(old=>({...old,budget:e.target.value?Number(e.target.value):null}))}><option value="">Any budget</option>{budgets.map(b=><option key={b} value={b}>Under ${b}</option>)}</select></label></div>
       <div className="category-pills" aria-label="Guide categories">
         <button
           className={!category ? "active" : ""}
@@ -135,7 +140,7 @@ export default function GuideDirectory({
           {filtered.map(({ page, productCount, representativeImageUrl }) => (
             <article className="guide-card" key={page.themeSlug}>
               <Link
-                href={`/${page.themeSlug}`}
+                href={`/${page.themeSlug}`} onClick={()=>trackShopEvent("guide_open")}
                 className="guide-card-media"
                 aria-label={`Explore ${page.pageTitle}`}
               >
@@ -161,7 +166,7 @@ export default function GuideDirectory({
                   <span>{guideLabel(page)}</span>
                 </div>
                 <h3>
-                  <Link href={`/${page.themeSlug}`}>{page.pageTitle}</Link>
+                  <Link href={`/${page.themeSlug}`} onClick={()=>trackShopEvent("guide_open")}>{page.pageTitle}</Link>
                 </h3>
                 <p>
                   {page.introCopy ||
@@ -171,7 +176,7 @@ export default function GuideDirectory({
                   <span>
                     {editorialOnly ? "Buying advice" : `${productCount} product${productCount === 1 ? "" : "s"}`}
                   </span>
-                  <Link href={`/${page.themeSlug}`}>
+                  <Link href={`/${page.themeSlug}`} onClick={()=>trackShopEvent("guide_open")}>
                     Explore guide <span aria-hidden="true">→</span>
                   </Link>
                 </div>
@@ -186,6 +191,7 @@ export default function GuideDirectory({
             onClick={() => {
               setSearch("");
               setCategory("");
+              setIntent({recipient:"Anyone",occasion:"Any occasion",interest:"Anything",budget:null});
             }}
           >
             Clear filters

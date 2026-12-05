@@ -49,7 +49,7 @@ const GUIDE_EDITORIAL_METADATA: Record<string, GuideEditorialMetadata> = {
     title: "Best iPhone Duo Cases",
     category: "Tech & Phone Cases",
     summary:
-      "Dual-layer iPhone cases selected for shock protection, reinforced corners, dependable grip, and practical everyday fit.",
+      "Folding iPhone Duo cases compared for exact model compatibility, hinge clearance, coverage and everyday fit.",
   },
   "reading-lights-and-book-accessories": {
     title: "Reading Lights & Book Accessories",

@@ -5,6 +5,10 @@ import ProductGrid from "@/components/ProductGrid";
 import CuratedCatalog from "@/components/CuratedCatalog";
 import { getPublicCuratedCatalog } from "@/lib/curatedCatalog";
 import GuideEditorial from "@/components/GuideEditorial";
+import PrimaryPicks from "@/components/PrimaryPicks";
+import RelatedEditorialGuides from "@/components/RelatedEditorialGuides";
+import GuideFeedback from "@/components/GuideFeedback";
+import {verifiedForIds} from "@/lib/verifiedProductFacts";
 import { guideArtwork } from "@/lib/guideArtwork";
 import { getGuideEditorial } from "@/lib/guideEditorial";
 import { editorialDirectory, getEditorialLandingPage } from "@/lib/editorialDirectory";
@@ -147,14 +151,15 @@ export default async function GuidePage({ params }: PageProps) {
         <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/#guides">Buying guides</Link><span aria-hidden="true">/</span><span>{editorial.title}</span></nav>
         <header className="guide-hero">
           <div><p className="eyebrow">{editorial.category} buying guide</p><h1>{editorial.title}</h1>
-          <div className="guide-facts"><span>Editorial buying advice</span><span>Published December 2026</span></div>{picks.length > 0 && <a href="#curated-picks-title" className="guide-shortlist-jump">Explore {picks.length} selected products <span aria-hidden="true">↓</span></a>}</div>
+          <div className="guide-facts"><span>AlreadyPicked editorial team</span><span>Editorial content: December 2026</span></div>{picks.length > 0 && <a href="#curated-picks-title" className="guide-shortlist-jump">Explore {picks.length} selected products <span aria-hidden="true">↓</span></a>}</div>
           {guideArtwork(slug) && <div className="guide-hero-artwork">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={guideArtwork(slug)} alt="" width={800} height={450} />
           </div>}
         </header>
+        <PrimaryPicks slug={slug} picks={picks}/>
         <GuideEditorial editorial={editorial} slug={slug} />
-        <section className="guide-products" aria-labelledby="curated-picks-title"><div className="section-heading"><div><p className="eyebrow">AlreadyPicked shortlist</p><h2 id="curated-picks-title">Our selected products</h2></div><p>Compare the types and product references below.</p></div><CuratedCatalog picks={picks} returnTo={`/${slug}`} /><Link className="mt-5 inline-block underline" href="/#guides">Explore more buying guides</Link></section>
+        <section className="guide-products" aria-labelledby="curated-picks-title"><div className="section-heading"><div><p className="eyebrow">AlreadyPicked shortlist</p><h2 id="curated-picks-title">Our selected products</h2></div><p>Compare the types and product references below.</p></div><CuratedCatalog picks={picks} returnTo={`/${slug}`} verified={verifiedForIds(picks.map(p=>p.id))} /><Link className="mt-5 inline-block underline" href="/#guides">Explore more buying guides</Link></section><RelatedEditorialGuides slug={slug}/><GuideFeedback/>
       </div>
     );
   }
