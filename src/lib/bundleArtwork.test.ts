@@ -1,0 +1,2 @@
+import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {BUNDLES} from "./shoppingGrowth.ts";
+test("every bundle has a distinct original local illustration",()=>{const art=BUNDLES.map(b=>readFileSync(new URL("../../public/bundle-art/"+b.slug+".svg",import.meta.url),"utf8"));assert.equal(new Set(art).size,BUNDLES.length);for(const svg of art){assert.match(svg,/viewBox="0 0 800 450"/);assert.doesNotMatch(svg,/<(?:image|script|foreignObject)\b|href\s*=/i);}});

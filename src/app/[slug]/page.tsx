@@ -1,3 +1,4 @@
+import ShareGuide from "@/components/ShareGuide";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -159,7 +160,7 @@ export default async function GuidePage({ params }: PageProps) {
       <div className="guide-page shopping-guide">
         <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/#guides">Buying guides</Link><span aria-hidden="true">/</span><span>{editorial.title}</span></nav>
         <header className={"guide-hero guide-hero-compact"+(guideArtwork(slug)?"":" no-art")}>
-          <div><p className="eyebrow">{editorial.category} buying guide</p><h1>{editorial.title}</h1><p>{compactIntro(editorial.intro)}</p>
+          <div><p className="eyebrow">{editorial.category} buying guide</p><div className="guide-title-row"><h1>{editorial.title}</h1><ShareGuide slug={slug} title={editorial.title}/></div><p className="guide-hero-summary">{compactIntro(editorial.intro)}</p>
           <div className="guide-facts"><span>{picks.length} curated {picks.length===1?"selection":"selections"}</span>{budget!=null&&<span>Target under ${budget}</span>}<span>Independent buying advice</span></div>
           <div className="guide-hero-actions">{top.length>0&&<a href="#primary-picks-heading" className="curated-action curated-action-primary">Explore top picks</a>}{picks.length>0&&<a href="#curated-picks-title" className={top.length?"curated-action curated-action-secondary":"curated-action curated-action-primary"}>All products</a>}<a href="#buying-advice-title" className="curated-action curated-action-secondary">Buying advice</a></div></div>
           {guideArtwork(slug) && <div className="guide-hero-artwork">

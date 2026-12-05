@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import {useEffect,useRef,useState} from "react";
 export type GuideSection={id:string;label:string};
 export default function GuideSectionNav({sections}:{sections:GuideSection[]}){
@@ -11,5 +12,5 @@ export default function GuideSectionNav({sections}:{sections:GuideSection[]}){
   const resize=new ResizeObserver(schedule);if(header)resize.observe(header);resize.observe(node);window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule);schedule();
   return()=>{cancelAnimationFrame(frame);resize.disconnect();window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);root.style.removeProperty("--guide-header-height");root.style.removeProperty("--guide-scroll-offset");};
  },[sections]);
- return <nav ref={nav} aria-label="Guide sections" className="guide-section-nav">{sections.map(s=><a key={s.id} href={"#"+s.id} aria-current={active===s.id?"location":undefined}>{s.label}</a>)}<a href="/saved">My gifts</a></nav>;
+ return <nav ref={nav} aria-label="Guide sections" className="guide-section-nav">{sections.map(s=><a key={s.id} href={"#"+s.id} aria-current={active===s.id?"location":undefined}>{s.label}</a>)}<Link href="/saved">My gifts</Link></nav>;
 }

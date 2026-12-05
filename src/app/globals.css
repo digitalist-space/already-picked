@@ -1177,3 +1177,24 @@ select {
 #book-lover,#better-desk,#game-night,#creative-afternoon { scroll-margin-top:8rem; }
 .guide-shopping-content { grid-template-columns:minmax(0,1fr); }
 .guide-section-nav { max-width:100%; }
+
+/* Guide sharing is secondary; the graphic-production link is editorial-only. */
+.guide-title-row { display:flex; align-items:flex-start; gap:.75rem; }
+.guide-title-row h1 { flex:1; min-width:0; overflow-wrap:anywhere; }
+.guide-hero-summary { margin-top:.75rem; color:var(--ink-muted); font-size:.95rem; line-height:1.55; }
+.guide-share-menu { position:relative; flex:none; margin-top:.25rem; }
+.guide-share-menu summary { display:grid; place-items:center; width:44px; height:44px; border:1px solid #a9b9af; border-radius:.65rem; color:var(--forest-dark); background:var(--paper); cursor:pointer; list-style:none; }
+.guide-share-menu summary::-webkit-details-marker { display:none; }
+.guide-share-menu summary:focus-visible { outline:2px solid var(--forest); outline-offset:3px; }
+.guide-share-popover { position:absolute; right:0; top:calc(100% + .4rem); z-index:35; display:grid; gap:.5rem; width:min(14rem,70vw); background:var(--paper); border:1px solid var(--line); border-radius:.75rem; padding:.75rem; box-shadow:0 6px 24px #18231f22; }
+.guide-share-popover p { overflow-wrap:anywhere; }
+.guide-section-nav a[aria-current="location"], .guide-section-nav a[aria-current="location"]:hover { background:#174c3c; color:#fff; }
+.guide-filter-reset { min-height:44px; padding:.4rem .25rem; }
+.shopping-guide .product-detail summary,.shopping-guide .guide-trust-details summary { min-height:44px; display:list-item; align-content:center; }
+.shopping-guide .guide-assistant-choices input { width:24px; height:24px; flex:none; }
+.shopping-guide .guide-assistant-answer .curated-action,.shopping-guide .guide-hero-actions .curated-action { min-height:44px; }
+.bundle-card { overflow:hidden; padding:0; }
+.bundle-art { width:100%; aspect-ratio:16/9; display:block; object-fit:cover; border-bottom:1px solid var(--line); }
+.bundle-body { padding:clamp(1rem,2vw,1.5rem); display:grid; gap:.85rem; }
+.bundle-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:.6rem; flex-wrap:wrap; }
+.bundle-budget { background:var(--mint); color:var(--forest-dark); font-size:.85rem; font-weight:750; padding:.4rem .65rem; border-radius:.5rem; }
