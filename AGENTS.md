@@ -35,3 +35,5 @@ Names must identify the actual listing in concise human language, not reproduce 
 
 ## Visitor corrections
 Store correction reports privately, independently of analytics consent. Never put visitor comments into public GitHub issues or the product Google Sheet. Only report success after durable storage acknowledges the write. Validate the guide and optional product association server-side, limit submissions and comment length, restrict status updates and deletion to authenticated administrators, and preserve no personal contact fields. Do not claim a production inbox is available until its private storage is configured.
+
+Use a dedicated AlreadyPicked Supabase project for corrections. Keep private schema tables RLS-enabled and RPC execution restricted to service_role. Never reuse another project or publish secret keys. Apply migrations before enabling the production backend.

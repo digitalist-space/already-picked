@@ -16,7 +16,7 @@ export default function EditorialFrontPage(){
   <div className="magazine-lead"><div className="magazine-lead-copy"><p className="eyebrow">{edition.label}</p><h1 id="edition-title">{edition.headline}</h1><p>{edition.deck}</p><div className="magazine-lead-actions"><Link className="primary-action" href="/gift-finder">Find a gift</Link><a className="magazine-text-link" href="#guides">Browse all guides</a></div></div>
   <Link className="magazine-lead-story" href={"/"+edition.lead} aria-label={lead.title}>{art&&
     /* eslint-disable-next-line @next/next/no-img-element */
-    <img src={art} alt="" width={800} height={450} fetchPriority="high"/>}<div><span className="eyebrow">Editor's selection</span><h2>{getMagazineIntro(edition.lead)?.headline||lead.title}</h2><p>{lead.title}</p><span className="magazine-text-link">Read the guide <span aria-hidden="true">→</span></span></div></Link></div>
+    <img src={art} alt="" width={800} height={450} fetchPriority="high"/>}<div><span className="eyebrow">Editor&apos;s selection</span><h2>{getMagazineIntro(edition.lead)?.headline||lead.title}</h2><p>{lead.title}</p><span className="magazine-text-link">Read the guide <span aria-hidden="true">→</span></span></div></Link></div>
   <div className="magazine-season-stories">{supporting.map(slug=>{const guide=EDITORIAL_GUIDES[slug];return <article key={slug} className="magazine-story"><Link href={"/"+slug} aria-label={guide.title}>
    {/* eslint-disable-next-line @next/next/no-img-element */}
    <img src={guideArtwork(slug)} alt="" width={800} height={450} loading="lazy"/></Link><div><p className="eyebrow">{guide.category}</p><h2><Link href={"/"+slug}>{getMagazineIntro(slug)?.headline||guide.title}</Link></h2><p>{guide.title}</p></div></article>;})}</div>

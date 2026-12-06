@@ -19,12 +19,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Verify corrections against real ephemeral Redis
+      - name: Verify corrections against real ephemeral PostgreSQL
         run: |
-          docker run -d --rm --name alreadypicked-redis-qa redis:7.4-alpine
-          trap 'docker stop alreadypicked-redis-qa >/dev/null 2>&1 || true' EXIT
-          for i in $(seq 1 20); do docker exec alreadypicked-redis-qa redis-cli ping | grep -q PONG && break; sleep 1; done
-          node scripts/corrections-redis-integration.mjs
+          docker run -d --rm --name alreadypicked-postgres-qa -e POSTGRES_PASSWORD=ci postgres:16-alpine
+          trap 'docker stop alreadypicked-postgres-qa >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do docker exec alreadypicked-postgres-qa pg_isready -h 127.0.0.1 -U postgres && break; sleep 1; done
+          docker exec alreadypicked-postgres-qa pg_isready -h 127.0.0.1 -U postgres
+          docker exec alreadypicked-postgres-qa psql -U postgres -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated; create role service_role bypassrls;'
+          docker exec -i alreadypicked-postgres-qa psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261206090000_corrections_inbox.sql
+          docker exec -i alreadypicked-postgres-qa psql -U postgres -v ON_ERROR_STOP=1 < scripts/corrections-postgres-test.sql
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build

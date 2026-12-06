@@ -1,10 +1,17 @@
-# Corrections Inbox deployment
-The public form submits to POST /api/corrections. The authenticated dashboard loads /api/admin/corrections after the existing admin authentication and can filter, count, review, resolve, dismiss, and permanently delete closed reports. No spreadsheet changes, public GitHub issues, or analytics requirement. The form returns a clear error if storage is unavailable.
+# Corrections Inbox — Supabase deployment
+The existing public submission form and authenticated /admin inbox now use private PostgreSQL functions rather than Redis. Reports never go to Google Analytics, GitHub issues or Google Sheets.
 
-## Required production configuration
-1. Create a dedicated private Upstash Redis database (or a compatible authenticated Redis REST endpoint supporting EVAL). Do not use a public repository as a database.
-2. In Vercel → AlreadyPicked → Settings → Environment Variables, set **ALREADYPICKED_CORRECTIONS_REDIS_URL** to the HTTPS REST endpoint and **ALREADYPICKED_CORRECTIONS_REDIS_TOKEN** to the server-only write-capable REST token. Never prefix with NEXT_PUBLIC or paste tokens into chat or commit them. Keep the existing THEMECART_ADMIN_KEY configured.
-3. Redeploy. Verify using a test report with analytics off; log in at /admin, inspect the inbox, move the report through In Review and Resolved, then delete the closed test report.
-4. Monitor storage utilization and remove closed reports when no longer required. The inbox caps at 5,000 records rather than silently losing reports; per-network and global hourly limits and 24-hour duplicate detection are atomic. Network identifiers are keyed hashes with one-hour expiration, not included in report records. The Redis provider may process technical request data.
+## Configure production
+1. In https://supabase.com/dashboard choose a dedicated AlreadyPicked project. Do not use Social Exchange or another project. If creating a project requires a paid plan, obtain approval first.
+2. In its SQL Editor, run the full migration `supabase/migrations/20261206090000_corrections_inbox.sql` once. It creates a private schema, three RLS-enabled tables and five RPC functions restricted to the service_role. No anonymous/authenticated direct access. Enable the Data API for the public schema (the RPCs live there; tables stay in the private schema).
+3. In Vercel AlreadyPicked project settings, set these **server-only** Production environment variables:
+   - ALREADYPICKED_SUPABASE_URL: the dedicated project's https://PROJECT_REF.supabase.co URL
+   - ALREADYPICKED_SUPABASE_SECRET_KEY: its sb_secret_ key (legacy service_role JWT also supported)
+   - ALREADYPICKED_CORRECTIONS_HASH_SECRET: an independent random secret of at least 32 characters (e.g. openssl rand -hex 32)
+   - Keep THEMECART_ADMIN_KEY as configured.
+   Never paste secret values into chat, commit them, or prefix them NEXT_PUBLIC. Use separate credentials for any preview project.
+4. If the old Redis configuration was ever activated, check it for reports and back them up/migrate them before switching production; do not delete that database or its records. No migration of existing Redis records is performed automatically.
+5. Redeploy after the variables and SQL are configured. With analytics disabled, submit one clearly labeled QA report, sign in at /admin, confirm it appears in New, move to In Review and Resolved, then delete the QA report. Check an unauthorized admin request is rejected. Only then mark production integration operational.
 
-Local CI uses an explicitly gated in-memory fixture only (CI=true, QA fixture enabled, non-Vercel). It is not production storage. CI also executes the actual Lua scripts against an ephemeral Redis database. Production REST transport requires integration verification with actual credentials. See https://upstash.com/docs/redis/features/restapi for REST configuration. 
+## Controls and verification
+The migration serializes submissions to enforce the 5,000-record capacity, hourly network/global limits and 24-hour deduplication, and uses row locks for status transitions. Expired rate and deduplication rows are removed on subsequent submissions; there is no independent scheduled cleanup. Closed records can be deleted by admins. Browser CI uses a gated local fixture; code CI runs SQL against disposable PostgreSQL with API roles and verifies the workflow. Neither establishes production Supabase provisioning or real REST connectivity. Missing configuration fails closed. Refer to https://supabase.com/docs/guides/getting-started/api-keys and https://supabase.com/docs/guides/database/functions.
