@@ -1,86 +1,33 @@
 import {createHmac,randomUUID} from "node:crypto";
-import {CORRECTION_STATUSES,CORRECTIONS_PAGE_SIZE,EMPTY_COUNTS,type CorrectionInput,type CorrectionRecord,type CorrectionStatus,type CorrectionCounts} from "./corrections.ts";
-const prefix="alreadypicked:corrections:v1:";
-const hashKey=prefix+"records";
-const statusKeys=CORRECTION_STATUSES.map(s=>prefix+"status:"+s);
-const countScript=`return {redis.call('ZCARD',KEYS[1]),redis.call('ZCARD',KEYS[2]),redis.call('ZCARD',KEYS[3]),redis.call('ZCARD',KEYS[4])}`;
-const createScript=`
-local n=redis.call('INCR',KEYS[4])
-if n==1 then redis.call('EXPIRE',KEYS[4],3600) end
-if n>10 then return {'limited',''} end
-local global=redis.call('INCR',KEYS[5])
-if global==1 then redis.call('EXPIRE',KEYS[5],3600) end
-if global>200 then return {'limited',''} end
-local previous=redis.call('GET',KEYS[3])
-if previous and redis.call('HEXISTS',KEYS[1],previous)==1 then return {'duplicate',previous} end
-if redis.call('HLEN',KEYS[1])>=5000 then return {'full',''} end
-redis.call('HSET',KEYS[1],ARGV[1],ARGV[2])
-redis.call('ZADD',KEYS[2],ARGV[3],ARGV[1])
-redis.call('SET',KEYS[3],ARGV[1],'EX',86400)
-return {'created',ARGV[1]}`;
-const listScript=`
-local ids=redis.call('ZREVRANGE',KEYS[2],ARGV[1],ARGV[2])
-local rows={}
-for _,id in ipairs(ids) do
- local value=redis.call('HGET',KEYS[1],id)
- if value then table.insert(rows,value) end
-end
-return {redis.call('ZCARD',KEYS[2]),rows}`;
-const updateScript=`
-local value=redis.call('HGET',KEYS[1],ARGV[1])
-if not value then return 0 end
-local record=cjson.decode(value)
-if record.status~=ARGV[4] then return -1 end
-record.status=ARGV[2]
-record.updatedAt=ARGV[3]
-for i=2,5 do redis.call('ZREM',KEYS[i],ARGV[1]) end
-redis.call('ZADD',KEYS[tonumber(ARGV[5])+2],ARGV[6],ARGV[1])
-redis.call('HSET',KEYS[1],ARGV[1],cjson.encode(record))
-return 1`;
-const deleteScript=`
-local value=redis.call('HGET',KEYS[1],ARGV[1])
-if not value then return 0 end
-local record=cjson.decode(value)
-if record.status~='Resolved' and record.status~='Dismissed' then return -1 end
-for i=2,5 do redis.call('ZREM',KEYS[i],ARGV[1]) end
-redis.call('HDEL',KEYS[1],ARGV[1])
-return 1`;
+import {CORRECTION_STATUSES,CORRECTIONS_PAGE_SIZE,EMPTY_COUNTS,validReportId,type CorrectionInput,type CorrectionRecord,type CorrectionStatus,type CorrectionCounts} from "./corrections.ts";
 export class CorrectionsUnavailable extends Error{}
-type RedisCall=(command:(string|number)[])=>Promise<unknown>;
-export function redisCorrectionCall(url:string|undefined,token:string|undefined,fetcher:typeof fetch=fetch):RedisCall{
- let endpoint:URL;try{endpoint=new URL(url||"");if(endpoint.protocol!=="https:"||endpoint.username||endpoint.password||endpoint.search||endpoint.hash||endpoint.pathname!=="/")throw Error();}catch{throw new CorrectionsUnavailable("Correction storage is not configured.");}
- if(!token)throw new CorrectionsUnavailable("Correction storage is not configured.");
- return async command=>{try{
- const r=await fetcher(endpoint.href,{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(command),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
- const j=await r.json();if(!r.ok||!j||typeof j!=="object"||"error" in j||!("result" in j))throw Error();
- return j.result;
- }catch{throw new CorrectionsUnavailable("Correction storage is temporarily unavailable.");}};
+type RpcCall=(name:string,args:Record<string,unknown>)=>Promise<unknown>;
+const allowedRpc=new Set(["ap_corrections_submit","ap_corrections_counts","ap_corrections_list","ap_corrections_update","ap_corrections_remove"]);
+export function supabaseCorrectionCall(url:string|undefined,key:string|undefined,fetcher:typeof fetch=fetch):RpcCall{
+ let endpoint:URL;
+ try{endpoint=new URL(url||"");if(endpoint.protocol!=="https:"||! /^[a-z0-9]+\.supabase\.co$/.test(endpoint.hostname)||endpoint.port||endpoint.username||endpoint.password||endpoint.search||endpoint.hash||endpoint.pathname!=="/")throw Error();}catch{throw new CorrectionsUnavailable("Supabase corrections storage is not configured.");}
+ if(!key||(!key.startsWith("sb_secret_")&&!/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(key)))throw new CorrectionsUnavailable("Supabase server key is not configured.");
+ const headers:Record<string,string>={apikey:key,"Content-Type":"application/json"};
+ if(key.startsWith("eyJ"))headers.Authorization="Bearer "+key;
+ return async(name,args)=>{if(!allowedRpc.has(name))throw new CorrectionsUnavailable("Unexpected database operation.");try{
+ const r=await fetcher(new URL("/rest/v1/rpc/"+name,endpoint),{method:"POST",headers,body:JSON.stringify(args),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error();return await r.json();
+ }catch{throw new CorrectionsUnavailable("Supabase corrections storage is temporarily unavailable.");}};
 }
 export type CreateResult={outcome:"created"|"duplicate"|"limited"|"full";id:string};
-export function createCorrectionsStore(call:RedisCall,secret:string){
- const evalScript=(script:string,keys:string[],args:(string|number)[]=[])=>call(["EVAL",script,keys.length,...keys,...args]);
+export function createCorrectionsStore(call:RpcCall,secret:string){
  const digest=(v:string)=>createHmac("sha256",secret).update(v).digest("hex");
  return {
  async submit(input:CorrectionInput,guideTitle:string,productName:string|null,network:string):Promise<CreateResult>{
-  const now=new Date();const id=randomUUID();
-  const record:CorrectionRecord={...input,id,guideTitle,productName,createdAt:now.toISOString(),updatedAt:now.toISOString(),status:"New"};
-  const dedup=digest(JSON.stringify([input.slug,input.productId,input.reason,input.comment.toLowerCase().replace(/\s+/g," ")]));
-  const result=await evalScript(createScript,[hashKey,statusKeys[0],prefix+"dedup:"+dedup,prefix+"rate:"+digest(network),prefix+"global-rate"],[id,JSON.stringify(record),now.getTime()]);
-  if(!Array.isArray(result)||!["created","duplicate","limited","full"].includes(String(result[0]))||typeof result[1]!=="string")throw new CorrectionsUnavailable("Unexpected storage response.");
-  return {outcome:result[0],id:result[1]} as CreateResult;
+ const id=randomUUID();
+ const result=await call("ap_corrections_submit",{p_id:id,p_slug:input.slug,p_guide_title:guideTitle,p_product_id:input.productId,p_product_name:productName,p_reason:input.reason,p_comment:input.comment,p_fingerprint:digest(JSON.stringify([input.slug,input.productId,input.reason,input.comment.toLowerCase().replace(/\s+/g," ")])),p_network:digest(network)}) as CreateResult|null;
+ if(!result||!["created","duplicate","limited","full"].includes(result.outcome)||typeof result.id!=="string"||(["created","duplicate"].includes(result.outcome)&&!validReportId(result.id)))throw new CorrectionsUnavailable("Unexpected storage response.");
+ return result;
  },
- async counts():Promise<CorrectionCounts>{
-  const result=await evalScript(countScript,statusKeys);if(!Array.isArray(result)||result.length!==4||result.some(n=>!Number.isInteger(n)||n<0))throw new CorrectionsUnavailable("Unexpected storage response.");
-  return Object.fromEntries(CORRECTION_STATUSES.map((s,i)=>[s,result[i]])) as CorrectionCounts;
- },
- async list(status:CorrectionStatus,page:number):Promise<{total:number;records:CorrectionRecord[]}>{
-  const offset=page*CORRECTIONS_PAGE_SIZE;const result=await evalScript(listScript,[hashKey,statusKeys[CORRECTION_STATUSES.indexOf(status)]],[offset,offset+CORRECTIONS_PAGE_SIZE-1]);
-  if(!Array.isArray(result)||!Number.isInteger(result[0])||!Array.isArray(result[1]))throw new CorrectionsUnavailable("Unexpected storage response.");
-  const records=result[1].map((r:unknown)=>typeof r==="string"?JSON.parse(r):r) as CorrectionRecord[];
-  return {total:result[0],records};
- },
- async update(id:string,status:CorrectionStatus,previous:CorrectionStatus){const now=new Date();return Number(await evalScript(updateScript,[hashKey,...statusKeys],[id,status,now.toISOString(),previous,CORRECTION_STATUSES.indexOf(status),now.getTime()]));},
- async remove(id:string){return Number(await evalScript(deleteScript,[hashKey,...statusKeys],[id]));}
+ async counts():Promise<CorrectionCounts>{const result=await call("ap_corrections_counts",{}) as CorrectionCounts|null;if(!result||CORRECTION_STATUSES.some(s=>!Number.isInteger(result[s])||result[s]<0))throw new CorrectionsUnavailable("Unexpected storage response.");return result;},
+ async list(status:CorrectionStatus,page:number):Promise<{total:number;records:CorrectionRecord[]}>{const result=await call("ap_corrections_list",{p_status:status,p_offset:page*CORRECTIONS_PAGE_SIZE}) as {total:number;records:CorrectionRecord[]}|null;if(!result||!Number.isInteger(result.total)||!Array.isArray(result.records))throw new CorrectionsUnavailable("Unexpected storage response.");return result;},
+ async update(id:string,status:CorrectionStatus,previous:CorrectionStatus){return Number(await call("ap_corrections_update",{p_id:id,p_status:status,p_previous:previous}));},
+ async remove(id:string){return Number(await call("ap_corrections_remove",{p_id:id}));}
  };
 }
 // Test-only local store. Never enabled in Vercel or ordinary production deployments.
@@ -97,6 +44,8 @@ function fixtureStore():ReturnType<typeof createCorrectionsStore>{
 }
 export function correctionsStore(){
  if(process.env.ALREADYPICKED_QA_FIXTURE==="1"&&!process.env.VERCEL&&process.env.CI==="true")return fixtureStore();
- const token=process.env.ALREADYPICKED_CORRECTIONS_REDIS_TOKEN;
- return createCorrectionsStore(redisCorrectionCall(process.env.ALREADYPICKED_CORRECTIONS_REDIS_URL,token),token!);
+ const key=process.env.ALREADYPICKED_SUPABASE_SECRET_KEY;
+ const secret=process.env.ALREADYPICKED_CORRECTIONS_HASH_SECRET;
+ if(!secret||secret.length<32)throw new CorrectionsUnavailable("Correction hashing secret is not configured.");
+ return createCorrectionsStore(supabaseCorrectionCall(process.env.ALREADYPICKED_SUPABASE_URL,key),secret);
 }
