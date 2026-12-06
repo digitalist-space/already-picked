@@ -15,3 +15,6 @@ The existing public submission form and authenticated /admin inbox now use priva
 
 ## Controls and verification
 The migration serializes submissions to enforce the 5,000-record capacity, hourly network/global limits and 24-hour deduplication, and uses row locks for status transitions. Expired rate and deduplication rows are removed on subsequent submissions; there is no independent scheduled cleanup. Closed records can be deleted by admins. Browser CI uses a gated local fixture; code CI runs SQL against disposable PostgreSQL with API roles and verifies the workflow. Neither establishes production Supabase provisioning or real REST connectivity. Missing configuration fails closed. Refer to https://supabase.com/docs/guides/getting-started/api-keys and https://supabase.com/docs/guides/database/functions.
+
+## Troubleshooting
+The authenticated inbox displays safe configuration and API error categories without returning raw provider messages or credential values. The public submission form retains its generic error. Both the project origin and its standard /rest/v1 URL are accepted. Verify RPC permissions using `set role service_role; select public.ap_corrections_counts(); reset role;` in the dedicated SQL Editor. Never grant anonymous access to private tables or RPCs.

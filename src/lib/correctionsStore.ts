@@ -1,18 +1,26 @@
 import {createHmac,randomUUID} from "node:crypto";
 import {CORRECTION_STATUSES,CORRECTIONS_PAGE_SIZE,EMPTY_COUNTS,validReportId,type CorrectionInput,type CorrectionRecord,type CorrectionStatus,type CorrectionCounts} from "./corrections.ts";
 export class CorrectionsUnavailable extends Error{}
+function rpcError(status:number,code:unknown){
+ if(status===401)return "Supabase rejected the server API key (HTTP 401). Verify the key belongs to the AlreadyPicked project.";
+ if(code==="42501"||status===403)return "Supabase denied the database operation (permission error). Check the service_role grants and server key.";
+ if(code==="PGRST202"||code==="PGRST106"||status===404)return "Supabase could not locate the corrections RPC. Verify the migration, exposed public schema and Data API settings.";
+ if(status===429)return "Supabase rate limit reached.";
+ return "Supabase returned an unsuccessful database response (HTTP "+status+").";
+}
 type RpcCall=(name:string,args:Record<string,unknown>)=>Promise<unknown>;
 const allowedRpc=new Set(["ap_corrections_submit","ap_corrections_counts","ap_corrections_list","ap_corrections_update","ap_corrections_remove"]);
 export function supabaseCorrectionCall(url:string|undefined,key:string|undefined,fetcher:typeof fetch=fetch):RpcCall{
  let endpoint:URL;
- try{endpoint=new URL(url||"");if(endpoint.protocol!=="https:"||! /^[a-z0-9]+\.supabase\.co$/.test(endpoint.hostname)||endpoint.port||endpoint.username||endpoint.password||endpoint.search||endpoint.hash||endpoint.pathname!=="/")throw Error();}catch{throw new CorrectionsUnavailable("Supabase corrections storage is not configured.");}
- if(!key||(!key.startsWith("sb_secret_")&&!/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(key)))throw new CorrectionsUnavailable("Supabase server key is not configured.");
+ try{endpoint=new URL(url?.trim()||"");if(endpoint.protocol!=="https:"||! /^[a-z0-9]+\.supabase\.co$/.test(endpoint.hostname)||endpoint.port||endpoint.username||endpoint.password||endpoint.search||endpoint.hash||!["/","/rest/v1","/rest/v1/"].includes(endpoint.pathname))throw Error();}catch{throw new CorrectionsUnavailable("ALREADYPICKED_SUPABASE_URL is missing or invalid. Use the project HTTPS URL.");}
+ key=key?.trim();
+ if(!key||(!key.startsWith("sb_secret_")&&!/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(key)))throw new CorrectionsUnavailable("ALREADYPICKED_SUPABASE_SECRET_KEY is missing or invalid. Use a server secret or legacy service_role key.");
  const headers:Record<string,string>={apikey:key,"Content-Type":"application/json"};
  if(key.startsWith("eyJ"))headers.Authorization="Bearer "+key;
  return async(name,args)=>{if(!allowedRpc.has(name))throw new CorrectionsUnavailable("Unexpected database operation.");try{
  const r=await fetcher(new URL("/rest/v1/rpc/"+name,endpoint),{method:"POST",headers,body:JSON.stringify(args),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
- if(!r.ok)throw Error();return await r.json();
- }catch{throw new CorrectionsUnavailable("Supabase corrections storage is temporarily unavailable.");}};
+ if(!r.ok){const body:unknown=await r.json().catch(()=>null);const code=body&&typeof body==="object"&&"code" in body?body.code:null;throw new CorrectionsUnavailable(rpcError(r.status,code));}return await r.json();
+ }catch(e){if(e instanceof CorrectionsUnavailable)throw e;throw new CorrectionsUnavailable("Could not reach Supabase or decode its response. Check the project URL, project availability and Data API.");}};
 }
 export type CreateResult={outcome:"created"|"duplicate"|"limited"|"full";id:string};
 export function createCorrectionsStore(call:RpcCall,secret:string){
@@ -46,6 +54,6 @@ export function correctionsStore(){
  if(process.env.ALREADYPICKED_QA_FIXTURE==="1"&&!process.env.VERCEL&&process.env.CI==="true")return fixtureStore();
  const key=process.env.ALREADYPICKED_SUPABASE_SECRET_KEY;
  const secret=process.env.ALREADYPICKED_CORRECTIONS_HASH_SECRET;
- if(!secret||secret.length<32)throw new CorrectionsUnavailable("Correction hashing secret is not configured.");
+ if(!secret||secret.trim().length<32)throw new CorrectionsUnavailable("ALREADYPICKED_CORRECTIONS_HASH_SECRET is missing or shorter than 32 characters.");
  return createCorrectionsStore(supabaseCorrectionCall(process.env.ALREADYPICKED_SUPABASE_URL,key),secret);
 }
