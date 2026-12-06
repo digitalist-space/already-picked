@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint",
     "test": "node --test src/**/*.test.ts",
+    "catalog-health:dry-run": "node scripts/catalog-health-dry-run.ts",
     "curation:dry-run": "node scripts/curation-dry-run.ts"
   },
   "dependencies": {

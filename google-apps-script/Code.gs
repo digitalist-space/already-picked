@@ -163,6 +163,14 @@ function handleAdminAction(
 ) {
   const action = String(payload.action || "");
 
+  if (action === "catalogHealthSnapshot") {
+    return catalogHealthSnapshot_(productsSheet);
+  }
+
+  if (action === "applyCatalogHealth") {
+    return applyCatalogHealth_(payload, productsSheet);
+  }
+
   if (action === "setProductStatus") {
     const allowed = ["active", "hidden", "archived"];
     const status = String(payload.status || "").toLowerCase();
@@ -234,6 +242,112 @@ function handleAdminAction(
   }
 
   throw new Error("Unsupported admin action.");
+}
+
+const HEALTH_AUDIT_SHEET = "Catalog Health Audit";
+const HEALTH_AUDIT_HEADERS = [
+  "timestamp", "run_date", "asin", "observation", "action", "prior_status",
+  "new_status", "consecutive_confirmed_invalid", "detail", "reason"
+];
+
+function healthAuditSheet_() {
+  const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = spreadsheet.getSheetByName(HEALTH_AUDIT_SHEET);
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet(HEALTH_AUDIT_SHEET);
+    sheet.getRange(1, 1, 1, HEALTH_AUDIT_HEADERS.length)
+      .setValues([HEALTH_AUDIT_HEADERS]);
+    sheet.setFrozenRows(1);
+  }
+  const headers = headersFor(sheet).map((value) => value.toLowerCase());
+  HEALTH_AUDIT_HEADERS.forEach((header) => requiredHeader(headers, header));
+  return sheet;
+}
+
+function catalogHealthSnapshot_(productsSheet) {
+  const productHeaders = headersFor(productsSheet);
+  const asinColumn = requiredHeader(productHeaders, "asin");
+  const statusColumn = requiredHeader(productHeaders, "status");
+  const productStatuses = {};
+  valuesBelowHeader(productsSheet).forEach((row) => {
+    const asin = String(row[asinColumn] || "").toUpperCase();
+    if (asin) productStatuses[asin] = String(row[statusColumn] || "active").toLowerCase();
+  });
+
+  const audit = healthAuditSheet_();
+  const headers = headersFor(audit);
+  const asinIndex = requiredHeader(headers, "asin");
+  const observationIndex = requiredHeader(headers, "observation");
+  const countIndex = requiredHeader(headers, "consecutive_confirmed_invalid");
+  const latest = {};
+  valuesBelowHeader(audit).forEach((row) => {
+    const asin = String(row[asinIndex] || "").toUpperCase();
+    if (asin) latest[asin] = row;
+  });
+  const states = Object.keys(productStatuses).map((asin) => ({
+    asin,
+    productStatus: productStatuses[asin],
+    lastObservation: latest[asin] ? String(latest[asin][observationIndex] || "") : "",
+    consecutiveConfirmedInvalid: latest[asin] ? Number(latest[asin][countIndex] || 0) : 0,
+  }));
+  return { ok: true, states };
+}
+
+function applyCatalogHealth_(payload, productsSheet) {
+  const decisions = Array.isArray(payload.decisions) ? payload.decisions : [];
+  const runDate = String(payload.runDate || isoDate());
+  const audit = healthAuditSheet_();
+  const auditHeaders = headersFor(audit);
+  const auditRows = valuesBelowHeader(audit);
+  const runDateIndex = requiredHeader(auditHeaders, "run_date");
+  const auditAsinIndex = requiredHeader(auditHeaders, "asin");
+  const alreadyApplied = new Set(auditRows.map((row) =>
+    String(row[runDateIndex] || "") + "|" + String(row[auditAsinIndex] || "").toUpperCase()));
+
+  const productHeaders = headersFor(productsSheet);
+  const asinColumn = requiredHeader(productHeaders, "asin");
+  const statusColumn = requiredHeader(productHeaders, "status");
+  const productRows = valuesBelowHeader(productsSheet);
+  const productRowByAsin = {};
+  productRows.forEach((row, index) => {
+    const asin = String(row[asinColumn] || "").toUpperCase();
+    if (asin) productRowByAsin[asin] = index + 2;
+  });
+
+  const appended = [];
+  let quarantined = 0;
+  let restored = 0;
+  let skipped = 0;
+  decisions.forEach((decision) => {
+    const asin = String(decision.asin || "").toUpperCase();
+    if (!asin || alreadyApplied.has(runDate + "|" + asin)) {
+      skipped += 1;
+      return;
+    }
+    const rowNumber = productRowByAsin[asin];
+    if (!rowNumber) return;
+    const priorStatus = String(productsSheet.getRange(rowNumber, statusColumn + 1).getValue() || "active").toLowerCase();
+    let newStatus = priorStatus;
+    if (decision.action === "quarantine" && priorStatus === "active") {
+      newStatus = "hidden";
+      productsSheet.getRange(rowNumber, statusColumn + 1).setValue(newStatus);
+      quarantined += 1;
+    } else if (decision.action === "restore" && priorStatus === "hidden") {
+      newStatus = "active";
+      productsSheet.getRange(rowNumber, statusColumn + 1).setValue(newStatus);
+      restored += 1;
+    }
+    const record = {
+      timestamp: new Date(), run_date: runDate, asin,
+      observation: decision.status || "unknown", action: decision.action || "none",
+      prior_status: priorStatus, new_status: newStatus,
+      consecutive_confirmed_invalid: Number(decision.nextConsecutiveConfirmedInvalid || 0),
+      detail: decision.detail || "", reason: decision.reason || "",
+    };
+    appended.push(auditHeaders.map((header) => record[header] == null ? "" : record[header]));
+  });
+  appendRows(audit, appended);
+  return { ok: true, runDate, audited: appended.length, quarantined, restored, skipped };
 }
 
 function requiredHeader(headers, name) {
